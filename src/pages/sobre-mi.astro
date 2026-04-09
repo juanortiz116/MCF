@@ -1,0 +1,143 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import ServiceCTA from '../components/ServiceCTA.astro';
+import Footer from '../components/Footer.astro';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
+
+const title = 'Sobre Mí | Mari Carmen Figueras — Terapeuta Corporal en Córdoba';
+const description = 'Conoce a Mari Carmen Figueras, terapeuta corporal a domicilio en Córdoba. Formación deportiva, especializada en maderoterapia y masaje deportivo.';
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+
+  <main>
+    <!-- Hero -->
+    <section class="relative overflow-hidden pt-32 pb-20 md:pt-40 md:pb-28">
+      <div class="absolute -left-40 -top-40 h-[500px] w-[500px] text-sage-light/30" aria-hidden="true">
+        <svg viewBox="0 0 600 600" class="h-full w-full">
+          <path d="M448.5,313Q426,426,313,438Q200,450,124.5,350Q49,250,124.5,158Q200,66,319.5,58Q439,50,455.5,175Q472,300,448.5,313Z" fill="currentColor"/>
+        </svg>
+      </div>
+
+      <div class="relative mx-auto grid max-w-7xl gap-12 px-5 md:grid-cols-[0.8fr_1.2fr] md:items-center md:gap-16 md:px-8">
+        <!-- Photo -->
+        <div class="flex justify-center">
+          <div class="relative">
+            <div
+              class="gs-reveal photo-placeholder h-[400px] w-[320px] md:h-[520px] md:w-[400px]"
+              style="border-radius: 50% 50% 45% 55% / 55% 45% 55% 45%;"
+              role="img"
+              aria-label="Mari Carmen Figueras"
+            >
+              FOTO
+            </div>
+            <div class="gs-reveal absolute -bottom-4 -right-4 rounded-2xl bg-white px-5 py-3 shadow-[0_12px_40px_rgba(92,56,37,0.1)] ring-1 ring-brown/5 md:-right-8">
+              <p class="text-2xl font-display font-light text-terracota">+5 años</p>
+              <p class="text-xs text-brown-light">dedicada al bienestar</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Text -->
+        <div>
+          <span class="label gs-reveal mb-4 inline-block rounded-full bg-terracota-light/50 px-4 py-1.5">Sobre mí</span>
+          <h1 class="gs-reveal mb-6">Hola, soy Mari Carmen</h1>
+          <div class="gs-reveal space-y-5 text-brown-light leading-relaxed md:text-lg">
+            <p>
+              Llevo años vinculada al deporte y al cuidado del cuerpo. Lo que empezó como una pasión personal se convirtió en mi vocación: ayudar a las personas a sentirse bien en su propio cuerpo.
+            </p>
+            <p>
+              Cuando descubrí la maderoterapia entendí que podía unir todo lo que sé sobre musculatura, recuperación y bienestar en un servicio que de verdad marca la diferencia. No es un tratamiento estético más, es un trabajo corporal completo basado en conocimiento real.
+            </p>
+            <p>
+              Trabajo a domicilio porque creo que el bienestar debe ser cómodo, no un esfuerzo más. Ir a un centro después de un día largo, buscar aparcamiento, esperar en una sala... todo eso va en contra de lo que un masaje debería ser. Por eso voy yo a ti.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Formación y valores -->
+    <section class="py-20 md:py-28 bg-beige/40">
+      <div class="mx-auto max-w-7xl px-5 md:px-8">
+        <div class="grid gap-16 md:grid-cols-2">
+          <!-- Formación -->
+          <div>
+            <span class="label gs-reveal mb-4 inline-block">Formación</span>
+            <h2 class="gs-reveal mb-8">Preparación profesional</h2>
+            <div class="gs-reveal space-y-4">
+              <!-- TODO: formación y certificaciones reales -->
+              <div class="rounded-2xl bg-white/60 p-6 ring-1 ring-brown/5">
+                <h3 class="mb-1 font-display text-lg font-light tracking-tight">Maderoterapia corporal</h3>
+                <p class="text-sm text-brown-light">Certificación en técnicas de maderoterapia para tratamiento corporal, drenaje y modelado.</p>
+              </div>
+              <div class="rounded-2xl bg-white/60 p-6 ring-1 ring-brown/5">
+                <h3 class="mb-1 font-display text-lg font-light tracking-tight">Masaje deportivo</h3>
+                <p class="text-sm text-brown-light">Formación en masaje deportivo con base en anatomía funcional y recuperación muscular.</p>
+              </div>
+              <div class="rounded-2xl bg-white/60 p-6 ring-1 ring-brown/5">
+                <h3 class="mb-1 font-display text-lg font-light tracking-tight">Masaje terapéutico</h3>
+                <p class="text-sm text-brown-light">Técnicas de masaje relajante, descontracturante y terapéutico para bienestar integral.</p>
+              </div>
+              <div class="rounded-2xl bg-white/60 p-6 ring-1 ring-brown/5">
+                <h3 class="mb-1 font-display text-lg font-light tracking-tight">Formación deportiva</h3>
+                <p class="text-sm text-brown-light">Experiencia personal en el mundo del deporte que complementa la formación técnica.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Valores -->
+          <div>
+            <span class="label gs-reveal mb-4 inline-block">Mis valores</span>
+            <h2 class="gs-reveal mb-8">Cómo trabajo</h2>
+            <div class="gs-reveal space-y-6">
+              <div>
+                <h3 class="mb-2 font-display text-xl font-light tracking-tight">Profesionalidad</h3>
+                <p class="text-brown-light leading-relaxed">Cada sesión tiene un enfoque técnico. Evalúo, planifico y ejecuto. No es un masaje genérico, es un tratamiento adaptado a lo que tu cuerpo necesita.</p>
+              </div>
+              <div class="h-px bg-brown/5"></div>
+              <div>
+                <h3 class="mb-2 font-display text-xl font-light tracking-tight">Cercanía</h3>
+                <p class="text-brown-light leading-relaxed">Trabajo con personas, no con clientes. Me importa que te sientas cómoda, escuchada y que entiendas qué estoy haciendo y por qué.</p>
+              </div>
+              <div class="h-px bg-brown/5"></div>
+              <div>
+                <h3 class="mb-2 font-display text-xl font-light tracking-tight">Honestidad</h3>
+                <p class="text-brown-light leading-relaxed">Si algo no es para ti, te lo digo. Si necesitas más sesiones de las que crees, también. Los resultados reales necesitan expectativas reales.</p>
+              </div>
+              <div class="h-px bg-brown/5"></div>
+              <div>
+                <h3 class="mb-2 font-display text-xl font-light tracking-tight">Comodidad</h3>
+                <p class="text-brown-light leading-relaxed">El bienestar empieza antes de la sesión. Ir a tu casa, montarlo todo, dejarte solo disfrutar. Esa es la experiencia que quiero ofrecer.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Frase personal -->
+    <section class="py-20 md:py-28">
+      <div class="mx-auto max-w-3xl px-5 text-center md:px-8">
+        <div class="gs-reveal">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" class="mx-auto mb-6 text-terracota-light">
+            <path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V21z"/>
+            <path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/>
+          </svg>
+          <blockquote class="font-display text-2xl font-light leading-relaxed text-brown md:text-3xl">
+            Creo que cuidarte no debería ser un esfuerzo más en tu día. Debería ser lo más fácil del mundo. Por eso voy a tu casa.
+          </blockquote>
+          <p class="mt-6 subtitle text-lg">— Mari Carmen</p>
+        </div>
+      </div>
+    </section>
+
+    <ServiceCTA text="¿Te gustaría probar?" subtext="Escríbeme y empezamos cuando tú quieras." />
+  </main>
+
+  <Footer />
+  <WhatsAppButton />
+  <script>import '../scripts/animations.ts';</script>
+</Layout>

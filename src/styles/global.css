@@ -1,0 +1,176 @@
+@import "tailwindcss";
+
+/* Fonts via fontsource — self-hosted, no CLS */
+@import "@fontsource/cormorant-garamond/300.css";
+@import "@fontsource/cormorant-garamond/400.css";
+@import "@fontsource/cormorant-garamond/400-italic.css";
+@import "@fontsource/cormorant-garamond/600.css";
+@import "@fontsource/jost/300.css";
+@import "@fontsource/jost/400.css";
+@import "@fontsource/jost/500.css";
+
+/* ═══════════════════════════════════════════
+   DESIGN TOKENS — Mari Carmen Figueras
+   ═══════════════════════════════════════════ */
+
+@theme {
+  --color-terracota: #C1694A;
+  --color-terracota-light: #F2DDD5;
+  --color-terracota-dark: #A3553A;
+  --color-brown: #5C3825;
+  --color-brown-light: #A07055;
+  --color-sage: #8A9E7A;
+  --color-sage-light: #D8E5D0;
+  --color-beige: #F0E2CA;
+  --color-gold: #C9A96E;
+  --color-cream: #FAF6EF;
+  --color-white: #FFFFFF;
+
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Jost', system-ui, sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* ═══════════════════════════════════════════
+   BASE STYLES
+   ═══════════════════════════════════════════ */
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-body);
+  font-weight: 300;
+  color: var(--color-brown);
+  background-color: var(--color-cream);
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* Noise overlay — fixed, no repaint on scroll */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 256px 256px;
+}
+
+/* ═══════════════════════════════════════════
+   TYPOGRAPHY
+   ═══════════════════════════════════════════ */
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 300;
+  line-height: 1.1;
+  color: var(--color-brown);
+  letter-spacing: -0.02em;
+}
+
+h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); }
+h2 { font-size: clamp(2rem, 4.5vw, 3.5rem); }
+h3 { font-size: clamp(1.5rem, 3vw, 2rem); }
+
+/* ═══════════════════════════════════════════
+   UTILITY CLASSES
+   ═══════════════════════════════════════════ */
+
+.label {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--color-terracota);
+}
+
+.subtitle {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--color-brown-light);
+}
+
+/* Organic photo placeholder */
+.photo-placeholder {
+  background-color: var(--color-terracota-light);
+  border-radius: 60% 40% 55% 45% / 40% 60% 45% 55%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-brown-light);
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* ScrollTrigger reveal base state */
+.gs-reveal {
+  opacity: 0;
+  transform: translateY(2.5rem);
+  will-change: transform, opacity;
+}
+
+/* Reduced motion: skip all animations */
+@media (prefers-reduced-motion: reduce) {
+  .gs-reveal {
+    opacity: 1;
+    transform: none;
+    will-change: auto;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Nav scrolled state */
+#main-nav.scrolled nav {
+  background-color: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 4px 24px rgba(92, 56, 37, 0.06);
+}
+
+/* Hero char animation base */
+.hero-char {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+/* ═══════════════════════════════════════════
+   SELECTION
+   ═══════════════════════════════════════════ */
+
+::selection {
+  background-color: var(--color-terracota-light);
+  color: var(--color-brown);
+}
+
+/* ═══════════════════════════════════════════
+   SCROLLBAR (subtle)
+   ═══════════════════════════════════════════ */
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-cream);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-brown-light);
+  border-radius: 3px;
+}

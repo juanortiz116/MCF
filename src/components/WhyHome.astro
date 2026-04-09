@@ -1,0 +1,58 @@
+---
+const reasons = [
+  {
+    icon: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" class="h-8 w-8"><path d="M8 40V20l16-12 16 12v20H8z"/><rect x="18" y="28" width="12" height="12" rx="1"/></svg>`,
+    title: 'Sin desplazamiento',
+    text: 'Yo llego con camilla, aceites y todo el material. Tú no preparas nada.',
+  },
+  {
+    icon: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" class="h-8 w-8"><circle cx="24" cy="24" r="16"/><path d="M24 14v10l7 7"/></svg>`,
+    title: 'Más relajación real',
+    text: 'Sin sala de espera, sin prisa por salir, sin conducir después. El bienestar empieza antes de que llegue.',
+  },
+  {
+    icon: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" class="h-8 w-8"><circle cx="24" cy="16" r="8"/><path d="M10 40c0-8 6-14 14-14s14 6 14 14"/></svg>`,
+    title: '100% personalizado',
+    text: 'Solo tú. Tu espacio. Tu ritmo. Sin interrupciones.',
+  },
+  {
+    icon: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" class="h-8 w-8"><path d="M14 34l4-10 6 6 6-14 4 8"/><rect x="8" y="38" width="32" height="2" rx="1"/></svg>`,
+    title: 'Formación deportiva real',
+    text: 'No es un hobby. Conozco la musculatura, los patrones de sobrecarga y los tiempos de recuperación.',
+  },
+];
+---
+
+<section class="relative py-24 md:py-36 bg-beige/40">
+  <!-- Wave divider top -->
+  <div class="absolute top-0 left-0 right-0 -translate-y-[98%] text-beige/40" aria-hidden="true">
+    <svg viewBox="0 0 1440 120" preserveAspectRatio="none" class="h-16 w-full md:h-24">
+      <path d="M0,60 C240,120 480,0 720,60 C960,120 1200,0 1440,60 L1440,120 L0,120 Z" fill="currentColor"/>
+    </svg>
+  </div>
+
+  <div class="mx-auto max-w-7xl px-5 md:px-8">
+    <!-- Header -->
+    <div class="mb-16 text-center md:mb-20">
+      <span class="label gs-reveal mb-4 inline-block">Por qué a domicilio</span>
+      <h2 class="gs-reveal mx-auto max-w-xl">
+        El bienestar que llega hasta ti
+      </h2>
+    </div>
+
+    <!-- Grid 2x2 -->
+    <div class="grid gap-6 sm:grid-cols-2 lg:gap-8">
+      {reasons.map((reason) => (
+        <div class="gs-reveal group flex gap-5 rounded-[1.5rem] bg-white/60 p-7 ring-1 ring-brown/5 transition-all duration-500 hover:bg-white hover:shadow-[0_16px_48px_rgba(92,56,37,0.06)]" style="transition-timing-function: var(--ease-spring);">
+          <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-sage-light/60 text-sage transition-transform duration-500 group-hover:scale-105 group-hover:rotate-3" style="transition-timing-function: var(--ease-spring);">
+            <Fragment set:html={reason.icon} />
+          </div>
+          <div>
+            <h3 class="mb-2 font-display text-xl font-light tracking-tight">{reason.title}</h3>
+            <p class="text-brown-light leading-relaxed">{reason.text}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

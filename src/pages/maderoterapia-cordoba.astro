@@ -1,0 +1,246 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import ServiceHero from '../components/ServiceHero.astro';
+import ServiceCTA from '../components/ServiceCTA.astro';
+import Footer from '../components/Footer.astro';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
+
+const title = 'Maderoterapia a Domicilio en Córdoba | Mari Carmen Figueras';
+const description = 'Maderoterapia corporal a domicilio en Córdoba. Tratamiento con instrumentos de madera para modelar, tonificar y reducir celulitis. Desde 40€. Desplazamiento incluido.';
+const whatsappLink = 'https://wa.me/34600000000?text=Hola+Mari+Carmen,+me+interesa+la+maderoterapia';
+
+const benefits = [
+  'Reduce la celulitis de forma visible',
+  'Tonifica y reafirma la piel',
+  'Activa la circulación sanguínea y linfática',
+  'Modela la silueta de forma natural',
+  'Mejora la elasticidad de la piel',
+  'Favorece la eliminación de toxinas',
+  'Efecto relajante y descontracturante',
+  'Resultados progresivos y duraderos',
+];
+
+const steps = [
+  {
+    num: '01',
+    title: 'Valoración inicial',
+    text: 'Hablamos sobre tus objetivos y las zonas que quieres trabajar. Evalúo el estado de tu piel y te explico el plan de sesiones.',
+  },
+  {
+    num: '02',
+    title: 'Preparación',
+    text: 'Monto la camilla profesional en tu espacio, preparo los aceites específicos y los instrumentos de madera según la zona a tratar.',
+  },
+  {
+    num: '03',
+    title: 'Tratamiento',
+    text: 'Durante 50-60 minutos trabajo con diferentes técnicas de maderoterapia: rodillos, copas, tablas y mazos, adaptando la presión e intensidad.',
+  },
+  {
+    num: '04',
+    title: 'Cierre y recomendaciones',
+    text: 'Te doy consejos de cuidado entre sesiones para potenciar los resultados. Hidratación, alimentación y ejercicios que complementan el tratamiento.',
+  },
+];
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "name": "Maderoterapia a Domicilio en Córdoba",
+  "provider": {
+    "@type": "LocalBusiness",
+    "name": "Mari Carmen Figueras",
+    "url": "https://maricarmenfigueras.es"
+  },
+  "areaServed": { "@type": "City", "name": "Córdoba" },
+  "description": "Tratamiento de maderoterapia corporal a domicilio en Córdoba. Técnica con instrumentos de madera que modela, tonifica y activa la circulación.",
+  "offers": {
+    "@type": "Offer",
+    "price": "40",
+    "priceCurrency": "EUR",
+    "description": "Sesión de maderoterapia a domicilio"
+  }
+};
+---
+
+<Layout title={title} description={description} schema={schema}>
+  <Nav />
+
+  <main>
+    <ServiceHero
+      eyebrow="Maderoterapia a domicilio"
+      title="Maderoterapia a domicilio en Córdoba"
+      subtitle="Modela, tonifica y activa tu circulación"
+      description="La maderoterapia es una técnica corporal con instrumentos de madera diseñados anatómicamente. Cada pieza trabaja de forma específica sobre el tejido adiposo, la circulación y el sistema linfático. Ideal para quienes buscan resultados reales y progresivos sin procedimientos invasivos."
+      photoAlt="Sesión de maderoterapia a domicilio con instrumentos de madera"
+    >
+      <a
+        slot="cta"
+        href={whatsappLink}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="group inline-flex items-center justify-center gap-3 rounded-full bg-terracota px-7 py-4 text-sm font-medium uppercase tracking-widest text-cream shadow-[0_8px_24px_rgba(193,105,74,0.25)] transition-all duration-500 hover:bg-terracota-dark active:scale-[0.97]"
+        style="transition-timing-function: var(--ease-spring);"
+      >
+        Reservar maderoterapia
+        <span class="flex h-7 w-7 items-center justify-center rounded-full bg-white/15">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg>
+        </span>
+      </a>
+    </ServiceHero>
+
+    <!-- Para quién -->
+    <section class="py-20 md:py-28 bg-beige/40">
+      <div class="mx-auto max-w-7xl px-5 md:px-8">
+        <div class="grid gap-12 md:grid-cols-2 md:gap-16">
+          <div>
+            <span class="label gs-reveal mb-4 inline-block">Para quién es</span>
+            <h2 class="gs-reveal mb-6">¿La maderoterapia es para ti?</h2>
+            <div class="gs-reveal space-y-4 text-brown-light leading-relaxed md:text-lg">
+              <p>La maderoterapia es especialmente efectiva para mujeres que buscan mejorar la apariencia de su piel, reducir la celulitis y moldear su figura de forma natural y no invasiva.</p>
+              <p>Es ideal si:</p>
+              <ul class="ml-4 space-y-2">
+                <li class="flex items-start gap-2">
+                  <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-terracota"></span>
+                  Quieres reducir celulitis en muslos, glúteos o abdomen
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-terracota"></span>
+                  Buscas tonificar y reafirmar después de perder peso
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-terracota"></span>
+                  Quieres mejorar la circulación y retención de líquidos
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-terracota"></span>
+                  Prefieres un tratamiento natural sin máquinas ni químicos
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Benefits -->
+          <div>
+            <span class="label gs-reveal mb-4 inline-block">Beneficios</span>
+            <h2 class="gs-reveal mb-6">Lo que consigues</h2>
+            <ul class="grid gap-3 sm:grid-cols-2">
+              {benefits.map((b) => (
+                <li class="gs-reveal flex items-start gap-3 rounded-xl bg-white/60 p-4 ring-1 ring-brown/5">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" class="mt-0.5 shrink-0 text-sage">
+                    <path d="M20 6L9 17l-5-5"/>
+                  </svg>
+                  <span class="text-sm text-brown-light">{b}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cómo es la sesión -->
+    <section class="py-20 md:py-28">
+      <div class="mx-auto max-w-7xl px-5 md:px-8">
+        <div class="mb-16 max-w-2xl">
+          <span class="label gs-reveal mb-4 inline-block">Paso a paso</span>
+          <h2 class="gs-reveal">Cómo es una sesión de maderoterapia</h2>
+        </div>
+
+        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          {steps.map((step) => (
+            <div class="gs-reveal group rounded-[1.5rem] bg-white/60 p-7 ring-1 ring-brown/5 transition-all duration-500 hover:bg-white hover:shadow-[0_16px_48px_rgba(92,56,37,0.06)]" style="transition-timing-function: var(--ease-spring);">
+              <span class="mb-4 inline-block font-display text-4xl font-light text-terracota-light">{step.num}</span>
+              <h3 class="mb-3 font-display text-xl font-light tracking-tight">{step.title}</h3>
+              <p class="text-sm text-brown-light leading-relaxed">{step.text}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Precios -->
+    <section class="py-20 md:py-28 bg-beige/40">
+      <div class="mx-auto max-w-4xl px-5 md:px-8">
+        <div class="mb-12 text-center">
+          <span class="label gs-reveal mb-4 inline-block">Precios</span>
+          <h2 class="gs-reveal">Tarifas de maderoterapia</h2>
+        </div>
+
+        <div class="gs-reveal grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <!-- Primera sesión -->
+          <div class="rounded-[1.5rem] bg-terracota p-7 text-cream ring-1 ring-terracota-dark/20">
+            <span class="mb-1 block text-xs font-medium uppercase tracking-widest text-cream/60">Primera sesión</span>
+            <p class="mb-2 font-display text-4xl font-light">35 €</p>
+            <p class="text-sm text-cream/70">Cualquier servicio. Precio especial de bienvenida.</p>
+          </div>
+
+          <!-- Sesión suelta -->
+          <div class="rounded-[1.5rem] bg-white/70 p-7 ring-1 ring-brown/5">
+            <span class="mb-1 block text-xs font-medium uppercase tracking-widest text-brown-light">Sesión suelta</span>
+            <p class="mb-2 font-display text-4xl font-light text-brown">45 €</p>
+            <p class="text-sm text-brown-light">Sesión completa de maderoterapia. Desplazamiento incluido.</p>
+          </div>
+
+          <!-- Bono 4 -->
+          <div class="rounded-[1.5rem] bg-white/70 p-7 ring-1 ring-brown/5">
+            <span class="mb-1 block text-xs font-medium uppercase tracking-widest text-brown-light">Bono 4 sesiones</span>
+            <p class="mb-2 font-display text-4xl font-light text-brown">160 €</p>
+            <p class="text-sm text-brown-light">40 €/sesión. Ideal para empezar a ver resultados.</p>
+          </div>
+
+          <!-- Bono 8 -->
+          <div class="rounded-[1.5rem] bg-sage-light/40 p-7 ring-1 ring-sage/10 sm:col-span-2 lg:col-span-3">
+            <div class="flex flex-col items-center gap-2 text-center sm:flex-row sm:justify-between sm:text-left">
+              <div>
+                <span class="mb-1 block text-xs font-medium uppercase tracking-widest text-sage">Bono 8 sesiones — Mejor precio</span>
+                <p class="font-display text-4xl font-light text-brown">300 €</p>
+                <p class="text-sm text-brown-light">37,50 €/sesión. El tratamiento completo para resultados óptimos.</p>
+              </div>
+              <a
+                href={whatsappLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-4 inline-flex items-center gap-2 rounded-full bg-terracota px-6 py-3 text-sm font-medium uppercase tracking-widest text-cream transition-all duration-500 hover:bg-terracota-dark active:scale-[0.97] sm:mt-0"
+                style="transition-timing-function: var(--ease-spring);"
+              >
+                Reservar
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <p class="gs-reveal mt-6 text-center text-sm text-brown-light/60">
+          Pago en efectivo o Bizum el día de la sesión. Desplazamiento siempre incluido.
+        </p>
+      </div>
+    </section>
+
+    <!-- Testimonio -->
+    <section class="py-20 md:py-28">
+      <div class="mx-auto max-w-3xl px-5 text-center md:px-8">
+        <div class="gs-reveal flex justify-center gap-1 mb-6">
+          {Array.from({ length: 5 }).map(() => (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" class="text-gold">
+              <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+            </svg>
+          ))}
+        </div>
+        <blockquote class="gs-reveal font-display text-2xl font-light leading-relaxed text-brown md:text-3xl">
+          &ldquo;Llevo tres meses con Mari Carmen y la diferencia es brutal. La maderoterapia a domicilio es lo mejor que me ha pasado, sin desplazamientos y con resultados reales.&rdquo;
+        </blockquote>
+        <p class="gs-reveal mt-6 text-sm text-brown-light">Laura M. — Maderoterapia</p>
+      </div>
+    </section>
+
+    <ServiceCTA />
+  </main>
+
+  <Footer />
+  <WhatsAppButton />
+
+  <script>
+    import '../scripts/animations.ts';
+  </script>
+</Layout>

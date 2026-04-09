@@ -1,0 +1,174 @@
+---
+const links = [
+  { href: '/#servicios', label: 'Servicios' },
+  { href: '/maderoterapia-cordoba', label: 'Maderoterapia' },
+  { href: '/tarifas', label: 'Tarifas' },
+  { href: '/sobre-mi', label: 'Sobre mí' },
+  { href: '/zona-cobertura-cordoba', label: 'Zona' },
+];
+
+const whatsappLink = 'https://wa.me/34600000000?text=Hola+Mari+Carmen,+me+gustaría+reservar+una+sesión';
+---
+
+<header
+  id="main-nav"
+  class="fixed top-0 left-0 right-0 z-40 transition-all duration-500"
+  style="transition-timing-function: var(--ease-out-expo);"
+>
+  <nav class="mx-auto mt-4 md:mt-6 flex max-w-6xl items-center justify-between rounded-full bg-white/70 px-5 py-3 shadow-[0_8px_32px_rgba(92,56,37,0.08)] ring-1 ring-brown/5 backdrop-blur-xl md:px-8">
+    <!-- Logo -->
+    <a href="/" class="flex items-center gap-2 group" aria-label="Inicio">
+      <span class="flex h-10 w-10 items-center justify-center rounded-full bg-terracota text-cream font-display text-lg font-semibold transition-transform duration-500 group-hover:scale-105" style="transition-timing-function: var(--ease-spring);">
+        MF
+      </span>
+      <span class="hidden font-display text-lg font-light tracking-tight text-brown sm:block">
+        Mari Carmen
+      </span>
+    </a>
+
+    <!-- Desktop links -->
+    <ul class="hidden items-center gap-1 md:flex">
+      {links.map((link) => (
+        <li>
+          <a
+            href={link.href}
+            class="rounded-full px-4 py-2 text-sm font-medium text-brown-light transition-all duration-300 hover:bg-terracota-light/60 hover:text-brown"
+            style="transition-timing-function: var(--ease-out-expo);"
+          >
+            {link.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <!-- Desktop CTA -->
+    <a
+      href={whatsappLink}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="hidden items-center gap-2 rounded-full bg-terracota px-5 py-2.5 text-sm font-medium uppercase tracking-widest text-cream transition-all duration-500 hover:bg-terracota-dark active:scale-[0.97] md:flex"
+      style="transition-timing-function: var(--ease-spring);"
+    >
+      Reservar
+      <span class="flex h-6 w-6 items-center justify-center rounded-full bg-white/15">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 17L17 7M17 7H8M17 7V16"/>
+        </svg>
+      </span>
+    </a>
+
+    <!-- Hamburger -->
+    <button
+      id="menu-toggle"
+      class="relative flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-300 hover:bg-terracota-light/50 md:hidden"
+      aria-label="Abrir menú"
+      aria-expanded="false"
+    >
+      <span class="hamburger-line absolute h-[1.5px] w-5 rounded-full bg-brown transition-all duration-500 -translate-y-[5px]" style="transition-timing-function: var(--ease-spring);"></span>
+      <span class="hamburger-line absolute h-[1.5px] w-5 rounded-full bg-brown transition-all duration-500 translate-y-[5px]" style="transition-timing-function: var(--ease-spring);"></span>
+    </button>
+  </nav>
+</header>
+
+<!-- Mobile Menu Overlay -->
+<div
+  id="mobile-menu"
+  class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-cream/95 backdrop-blur-2xl opacity-0 pointer-events-none transition-opacity duration-500 md:hidden"
+  style="transition-timing-function: var(--ease-out-expo);"
+  aria-hidden="true"
+>
+  <!-- Close button -->
+  <button
+    id="menu-close"
+    class="absolute top-6 right-6 flex h-12 w-12 items-center justify-center rounded-full bg-terracota-light/50 transition-colors duration-300 hover:bg-terracota-light"
+    aria-label="Cerrar menú"
+  >
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" class="text-brown">
+      <path d="M18 6L6 18M6 6l12 12"/>
+    </svg>
+  </button>
+
+  <ul class="flex flex-col items-center gap-6">
+    {links.map((link, i) => (
+      <li
+        class="mobile-menu-link opacity-0 translate-y-8"
+        style={`transition: all 0.6s var(--ease-out-expo); transition-delay: ${100 + i * 60}ms;`}
+      >
+        <a
+          href={link.href}
+          class="font-display text-3xl font-light text-brown transition-colors duration-300 hover:text-terracota"
+        >
+          {link.label}
+        </a>
+      </li>
+    ))}
+    <li
+      class="mobile-menu-link opacity-0 translate-y-8 mt-4"
+      style={`transition: all 0.6s var(--ease-out-expo); transition-delay: ${100 + links.length * 60}ms;`}
+    >
+      <a
+        href={whatsappLink}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-3 rounded-full bg-terracota px-8 py-4 text-sm font-medium uppercase tracking-widest text-cream"
+      >
+        Reservar por WhatsApp
+      </a>
+    </li>
+  </ul>
+</div>
+
+<script>
+  const toggle = document.getElementById('menu-toggle');
+  const menu = document.getElementById('mobile-menu');
+  const close = document.getElementById('menu-close');
+  const menuLinks = menu?.querySelectorAll('.mobile-menu-link');
+  const lines = toggle?.querySelectorAll('.hamburger-line');
+
+  function openMenu() {
+    if (!menu || !toggle) return;
+    menu.classList.remove('opacity-0', 'pointer-events-none');
+    menu.classList.add('opacity-100', 'pointer-events-auto');
+    menu.setAttribute('aria-hidden', 'false');
+    toggle.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+
+    if (lines) {
+      lines[0].style.transform = 'rotate(45deg)';
+      lines[1].style.transform = 'rotate(-45deg)';
+    }
+
+    menuLinks?.forEach((link) => {
+      link.classList.remove('opacity-0', 'translate-y-8');
+      link.classList.add('opacity-100', 'translate-y-0');
+    });
+  }
+
+  function closeMenu() {
+    if (!menu || !toggle) return;
+
+    menuLinks?.forEach((link) => {
+      link.classList.add('opacity-0', 'translate-y-8');
+      link.classList.remove('opacity-100', 'translate-y-0');
+    });
+
+    if (lines) {
+      lines[0].style.transform = 'translateY(-5px)';
+      lines[1].style.transform = 'translateY(5px)';
+    }
+
+    setTimeout(() => {
+      menu.classList.add('opacity-0', 'pointer-events-none');
+      menu.classList.remove('opacity-100', 'pointer-events-auto');
+      menu.setAttribute('aria-hidden', 'true');
+      toggle.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+    }, 300);
+  }
+
+  toggle?.addEventListener('click', openMenu);
+  close?.addEventListener('click', closeMenu);
+  menuLinks?.forEach((link) => {
+    link.querySelector('a')?.addEventListener('click', closeMenu);
+  });
+</script>

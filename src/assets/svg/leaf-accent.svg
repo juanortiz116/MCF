@@ -1,0 +1,6 @@
+<svg viewBox="0 0 80 120" xmlns="http://www.w3.org/2000/svg">
+  <path d="M40,5 C60,20 75,50 70,85 C65,105 50,115 40,115 C30,115 15,105 10,85 C5,50 20,20 40,5Z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+  <path d="M40,15 L40,110" fill="none" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+  <path d="M40,35 C50,30 60,40 65,55" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.4"/>
+  <path d="M40,55 C30,50 20,55 15,70" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.4"/>
+</svg>

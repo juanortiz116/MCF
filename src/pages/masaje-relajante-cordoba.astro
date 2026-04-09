@@ -1,0 +1,221 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import ServiceHero from '../components/ServiceHero.astro';
+import ServiceCTA from '../components/ServiceCTA.astro';
+import Footer from '../components/Footer.astro';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
+
+const title = 'Masaje Relajante a Domicilio en Córdoba | Mari Carmen Figueras';
+const description = 'Masaje relajante a domicilio en Córdoba. Libera tensión, calma el sistema nervioso y descansa de verdad sin moverte de casa. Desde 40€. Desplazamiento incluido.';
+const whatsappLink = 'https://wa.me/34600000000?text=Hola+Mari+Carmen,+me+interesa+el+masaje+relajante';
+
+const benefits = [
+  'Reduce el estrés y la ansiedad',
+  'Alivia la tensión muscular acumulada',
+  'Mejora la calidad del sueño',
+  'Calma el sistema nervioso',
+  'Favorece la circulación sanguínea',
+  'Libera endorfinas de forma natural',
+  'Reduce dolores de cabeza tensionales',
+  'Sensación de bienestar inmediata',
+];
+
+const steps = [
+  {
+    num: '01',
+    title: 'Bienvenida',
+    text: 'Hablamos brevemente sobre cómo te sientes, zonas de tensión y lo que necesitas. Preparo el ambiente con la temperatura y el aceite adecuados.',
+  },
+  {
+    num: '02',
+    title: 'Preparación',
+    text: 'Monto la camilla en tu espacio, pongo música ambiente suave y preparo los aceites esenciales. Todo pensado para que empieces a relajarte antes de que te toque.',
+  },
+  {
+    num: '03',
+    title: 'Masaje',
+    text: '50-60 minutos de masaje con movimientos lentos, profundos y envolventes. Trabajo espalda, cuello, hombros, piernas y pies adaptando la presión a lo que necesitas.',
+  },
+  {
+    num: '04',
+    title: 'Después',
+    text: 'Te dejo unos minutos para que vuelvas poco a poco. No tienes que vestirte con prisa ni conducir a casa. Ya estás en casa. Solo disfrutar.',
+  },
+];
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "name": "Masaje Relajante a Domicilio en Córdoba",
+  "provider": {
+    "@type": "LocalBusiness",
+    "name": "Mari Carmen Figueras",
+    "url": "https://maricarmenfigueras.es"
+  },
+  "areaServed": { "@type": "City", "name": "Córdoba" },
+  "description": "Masaje relajante a domicilio en Córdoba. Libera tensión, calma el sistema nervioso y descansa de verdad.",
+  "offers": {
+    "@type": "Offer",
+    "price": "40",
+    "priceCurrency": "EUR"
+  }
+};
+---
+
+<Layout title={title} description={description} schema={schema}>
+  <Nav />
+
+  <main>
+    <ServiceHero
+      eyebrow="Masaje relajante a domicilio"
+      title="Masaje relajante a domicilio en Córdoba"
+      subtitle="Libera tensión. Descansa de verdad."
+      description="Para liberar la tensión que acumulas semana tras semana. Un masaje envolvente, profundo y personalizado en la comodidad de tu casa. Sin conducir después, sin prisas. Solo bienestar real."
+      photoAlt="Sesión de masaje relajante a domicilio"
+    >
+      <a
+        slot="cta"
+        href={whatsappLink}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="group inline-flex items-center justify-center gap-3 rounded-full bg-terracota px-7 py-4 text-sm font-medium uppercase tracking-widest text-cream shadow-[0_8px_24px_rgba(193,105,74,0.25)] transition-all duration-500 hover:bg-terracota-dark active:scale-[0.97]"
+        style="transition-timing-function: var(--ease-spring);"
+      >
+        Reservar masaje relajante
+        <span class="flex h-7 w-7 items-center justify-center rounded-full bg-white/15">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg>
+        </span>
+      </a>
+    </ServiceHero>
+
+    <!-- Para quién + beneficios -->
+    <section class="py-20 md:py-28 bg-beige/40">
+      <div class="mx-auto max-w-7xl px-5 md:px-8">
+        <div class="grid gap-12 md:grid-cols-2 md:gap-16">
+          <div>
+            <span class="label gs-reveal mb-4 inline-block">Para quién es</span>
+            <h2 class="gs-reveal mb-6">¿Necesitas un masaje relajante?</h2>
+            <div class="gs-reveal space-y-4 text-brown-light leading-relaxed md:text-lg">
+              <p>Si llegas al final del día con los hombros en las orejas, si duermes mal, si sientes que tu cuerpo te pide un descanso que no llega con solo dormir, este masaje es para ti.</p>
+              <p>Es especialmente recomendable si:</p>
+              <ul class="ml-4 space-y-2">
+                <li class="flex items-start gap-2">
+                  <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-terracota"></span>
+                  Acumulas estrés laboral y tensión en cuello y espalda
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-terracota"></span>
+                  Tienes dificultad para desconectar y descansar bien
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-terracota"></span>
+                  Quieres un momento solo para ti, sin salir de casa
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-terracota"></span>
+                  Sufres dolores de cabeza tensionales frecuentes
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div>
+            <span class="label gs-reveal mb-4 inline-block">Beneficios</span>
+            <h2 class="gs-reveal mb-6">Lo que consigues</h2>
+            <ul class="grid gap-3 sm:grid-cols-2">
+              {benefits.map((b) => (
+                <li class="gs-reveal flex items-start gap-3 rounded-xl bg-white/60 p-4 ring-1 ring-brown/5">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" class="mt-0.5 shrink-0 text-sage">
+                    <path d="M20 6L9 17l-5-5"/>
+                  </svg>
+                  <span class="text-sm text-brown-light">{b}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Paso a paso -->
+    <section class="py-20 md:py-28">
+      <div class="mx-auto max-w-7xl px-5 md:px-8">
+        <div class="mb-16 max-w-2xl">
+          <span class="label gs-reveal mb-4 inline-block">Paso a paso</span>
+          <h2 class="gs-reveal">Cómo es una sesión de masaje relajante</h2>
+        </div>
+        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          {steps.map((step) => (
+            <div class="gs-reveal group rounded-[1.5rem] bg-white/60 p-7 ring-1 ring-brown/5 transition-all duration-500 hover:bg-white hover:shadow-[0_16px_48px_rgba(92,56,37,0.06)]" style="transition-timing-function: var(--ease-spring);">
+              <span class="mb-4 inline-block font-display text-4xl font-light text-sage-light">{step.num}</span>
+              <h3 class="mb-3 font-display text-xl font-light tracking-tight">{step.title}</h3>
+              <p class="text-sm text-brown-light leading-relaxed">{step.text}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Precios -->
+    <section class="py-20 md:py-28 bg-beige/40">
+      <div class="mx-auto max-w-4xl px-5 md:px-8">
+        <div class="mb-12 text-center">
+          <span class="label gs-reveal mb-4 inline-block">Precios</span>
+          <h2 class="gs-reveal">Tarifas de masaje relajante</h2>
+        </div>
+        <div class="gs-reveal grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div class="rounded-[1.5rem] bg-terracota p-7 text-cream ring-1 ring-terracota-dark/20">
+            <span class="mb-1 block text-xs font-medium uppercase tracking-widest text-cream/60">Primera sesión</span>
+            <p class="mb-2 font-display text-4xl font-light">35 €</p>
+            <p class="text-sm text-cream/70">Precio especial de bienvenida.</p>
+          </div>
+          <div class="rounded-[1.5rem] bg-white/70 p-7 ring-1 ring-brown/5">
+            <span class="mb-1 block text-xs font-medium uppercase tracking-widest text-brown-light">Sesión suelta</span>
+            <p class="mb-2 font-display text-4xl font-light text-brown">40 €</p>
+            <p class="text-sm text-brown-light">Desplazamiento incluido.</p>
+          </div>
+          <div class="rounded-[1.5rem] bg-white/70 p-7 ring-1 ring-brown/5">
+            <span class="mb-1 block text-xs font-medium uppercase tracking-widest text-brown-light">Bono 4 sesiones</span>
+            <p class="mb-2 font-display text-4xl font-light text-brown">140 €</p>
+            <p class="text-sm text-brown-light">35 €/sesión.</p>
+          </div>
+          <div class="rounded-[1.5rem] bg-sage-light/40 p-7 ring-1 ring-sage/10 sm:col-span-2 lg:col-span-3">
+            <div class="flex flex-col items-center gap-2 text-center sm:flex-row sm:justify-between sm:text-left">
+              <div>
+                <span class="mb-1 block text-xs font-medium uppercase tracking-widest text-sage">Bono 8 sesiones — Mejor precio</span>
+                <p class="font-display text-4xl font-light text-brown">260 €</p>
+                <p class="text-sm text-brown-light">32,50 €/sesión.</p>
+              </div>
+              <a href={whatsappLink} target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex items-center gap-2 rounded-full bg-terracota px-6 py-3 text-sm font-medium uppercase tracking-widest text-cream transition-all duration-500 hover:bg-terracota-dark active:scale-[0.97] sm:mt-0" style="transition-timing-function: var(--ease-spring);">Reservar</a>
+            </div>
+          </div>
+        </div>
+        <p class="gs-reveal mt-6 text-center text-sm text-brown-light/60">Pago en efectivo o Bizum el día de la sesión. Desplazamiento siempre incluido.</p>
+      </div>
+    </section>
+
+    <!-- Testimonio -->
+    <section class="py-20 md:py-28">
+      <div class="mx-auto max-w-3xl px-5 text-center md:px-8">
+        <div class="gs-reveal flex justify-center gap-1 mb-6">
+          {Array.from({ length: 5 }).map(() => (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" class="text-gold">
+              <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+            </svg>
+          ))}
+        </div>
+        <blockquote class="gs-reveal font-display text-2xl font-light leading-relaxed text-brown md:text-3xl">
+          &ldquo;Vine por el estrés y me quedé por los resultados. El hecho de que vengan a tu casa es un plus enorme, sales relajadísima sin tener que conducir después.&rdquo;
+        </blockquote>
+        <p class="gs-reveal mt-6 text-sm text-brown-light">Sofía R. — Masaje Relajante</p>
+      </div>
+    </section>
+
+    <ServiceCTA />
+  </main>
+
+  <Footer />
+  <WhatsAppButton />
+  <script>import '../scripts/animations.ts';</script>
+</Layout>

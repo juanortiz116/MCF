@@ -1,0 +1,115 @@
+---
+const whatsappLink = 'https://wa.me/34600000000?text=Hola+Mari+Carmen,+me+gustaría+reservar+una+sesión';
+---
+
+<section id="hero" class="relative min-h-[100dvh] overflow-hidden pt-28 pb-20 md:pt-0 md:pb-0 md:flex md:items-center">
+  <!-- Decorative blob background -->
+  <div class="absolute -right-32 -top-32 h-[500px] w-[500px] text-terracota-light/30 md:h-[700px] md:w-[700px]" aria-hidden="true">
+    <svg viewBox="0 0 600 600" class="h-full w-full">
+      <path d="M423.3,303.5Q407,407,303.5,432.8Q200,458.5,131.8,354.3Q63.5,250,131.8,155.5Q200,61,310.3,74.3Q420.5,87.5,433.8,193.8Q447,300,423.3,303.5Z" fill="currentColor"/>
+    </svg>
+  </div>
+
+  <!-- Small leaf accent -->
+  <div class="absolute left-8 bottom-20 text-sage/20 hidden md:block" aria-hidden="true">
+    <svg viewBox="0 0 80 120" class="h-32 w-auto">
+      <path d="M40,5 C60,20 75,50 70,85 C65,105 50,115 40,115 C30,115 15,105 10,85 C5,50 20,20 40,5Z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M40,15 L40,110" fill="none" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+    </svg>
+  </div>
+
+  <div class="relative mx-auto grid max-w-7xl gap-12 px-5 md:grid-cols-[1.1fr_0.9fr] md:items-center md:gap-16 md:px-8 lg:gap-24">
+    <!-- Text column -->
+    <div class="order-2 md:order-1">
+      <!-- Eyebrow -->
+      <span class="label gs-reveal mb-4 inline-block rounded-full bg-terracota-light/50 px-4 py-1.5">
+        Terapeuta corporal a domicilio
+      </span>
+
+      <!-- H1 — GSAP SplitText target -->
+      <h1 id="hero-title" class="gs-reveal mb-6">
+        Masajes a domicilio en Córdoba
+      </h1>
+
+      <!-- Subtitle -->
+      <p class="subtitle gs-reveal mb-6 text-xl md:text-2xl">
+        Maderoterapia &middot; Masaje relajante &middot; Masaje deportivo
+      </p>
+
+      <!-- Intro paragraph -->
+      <p class="gs-reveal mb-10 max-w-[55ch] text-base leading-relaxed text-brown-light md:text-lg">
+        Soy Mari Carmen, terapeuta corporal con formación deportiva. Llevo mis manos hasta tu casa para que tú no tengas que moverte. Sin prisas. Sin desplazamientos. Solo bienestar.
+      </p>
+
+      <!-- CTAs -->
+      <div class="gs-reveal flex flex-col gap-4 sm:flex-row sm:items-center">
+        <!-- Primary CTA -->
+        <a
+          href={whatsappLink}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group inline-flex items-center justify-center gap-3 rounded-full bg-terracota px-7 py-4 text-sm font-medium uppercase tracking-widest text-cream shadow-[0_8px_24px_rgba(193,105,74,0.25)] transition-all duration-500 hover:bg-terracota-dark hover:shadow-[0_12px_32px_rgba(193,105,74,0.35)] active:scale-[0.97]"
+          style="transition-timing-function: var(--ease-spring);"
+        >
+          Reserva por WhatsApp
+          <span class="flex h-7 w-7 items-center justify-center rounded-full bg-white/15 transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-px group-hover:scale-105" style="transition-timing-function: var(--ease-spring);">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M7 17L17 7M17 7H8M17 7V16"/>
+            </svg>
+          </span>
+        </a>
+
+        <!-- Secondary CTA -->
+        <a
+          href="#servicios"
+          class="inline-flex items-center justify-center gap-2 rounded-full border border-brown/10 px-7 py-4 text-sm font-medium uppercase tracking-widest text-brown transition-all duration-500 hover:border-terracota/30 hover:bg-terracota-light/30 active:scale-[0.97]"
+          style="transition-timing-function: var(--ease-spring);"
+        >
+          Ver servicios
+        </a>
+      </div>
+
+      <!-- Trust note -->
+      <p class="gs-reveal mt-8 text-xs text-brown-light/70">
+        Primera sesión desde 35 € &middot; Desplazamiento incluido
+      </p>
+    </div>
+
+    <!-- Visual column -->
+    <div class="order-1 md:order-2 flex justify-center md:justify-end">
+      <div class="relative">
+        <!-- Organic frame photo placeholder -->
+        <div
+          class="gs-reveal photo-placeholder h-[350px] w-[300px] md:h-[500px] md:w-[420px]"
+          role="img"
+          aria-label="Mari Carmen Figueras, terapeuta corporal"
+        >
+          <!-- TODO: foto real de Mari Carmen -->
+          FOTO
+        </div>
+
+        <!-- Floating badge -->
+        <div class="gs-reveal absolute -bottom-4 -left-4 flex items-center gap-2 rounded-2xl bg-white px-4 py-3 shadow-[0_12px_40px_rgba(92,56,37,0.1)] ring-1 ring-brown/5 md:-bottom-6 md:-left-8">
+          <span class="flex h-8 w-8 items-center justify-center rounded-full bg-sage-light">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" class="text-sage">
+              <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+            </svg>
+          </span>
+          <div>
+            <p class="text-xs font-medium text-brown">5.0 Valoración</p>
+            <p class="text-[10px] text-brown-light">+50 sesiones realizadas</p>
+          </div>
+        </div>
+
+        <!-- Decorative ring -->
+        <div class="absolute -right-6 -top-6 h-24 w-24 rounded-full border border-gold/20 md:h-32 md:w-32" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll indicator -->
+  <div class="absolute bottom-8 left-1/2 -translate-x-1/2 hidden md:flex flex-col items-center gap-2 text-brown-light/40">
+    <span class="text-[10px] font-medium uppercase tracking-[0.2em]">Scroll</span>
+    <div class="h-8 w-px bg-gradient-to-b from-brown-light/30 to-transparent"></div>
+  </div>
+</section>

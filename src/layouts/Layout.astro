@@ -1,0 +1,60 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  canonical?: string;
+  schema?: object;
+}
+
+const { title, description, canonical, schema } = Astro.props;
+const canonicalURL = canonical || new URL(Astro.url.pathname, Astro.site).href;
+
+const defaultSchema = {
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "name": "Mari Carmen Figueras - Masajes a Domicilio",
+  "description": "Terapeuta corporal a domicilio en Córdoba. Maderoterapia, masaje relajante y deportivo.",
+  "url": "https://maricarmenfigueras.es",
+  "telephone": "+34600000000",
+  "areaServed": { "@type": "City", "name": "Córdoba" },
+  "serviceType": ["Maderoterapia", "Masaje Relajante", "Masaje Deportivo"],
+  "priceRange": "€€"
+};
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
+
+    <!-- Open Graph -->
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:site_name" content="Mari Carmen Figueras" />
+
+    <!-- Favicon placeholder -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Preconnect for performance -->
+    <link rel="dns-prefetch" href="https://wa.me" />
+
+    <!-- Schema JSON-LD -->
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify(schema || defaultSchema)}
+    />
+  </head>
+  <body class="relative">
+    <slot />
+  </body>
+</html>

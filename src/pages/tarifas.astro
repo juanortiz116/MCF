@@ -1,0 +1,191 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import ServiceCTA from '../components/ServiceCTA.astro';
+import Footer from '../components/Footer.astro';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
+
+const title = 'Tarifas — Masajes a Domicilio en Córdoba | Mari Carmen Figueras';
+const description = 'Precios claros de masajes a domicilio en Córdoba. Maderoterapia, masaje relajante y deportivo. Primera sesión 35€. Bonos de 4 y 8 sesiones. Desplazamiento incluido.';
+const whatsappLink = 'https://wa.me/34600000000?text=Hola+Mari+Carmen,+me+gustaría+reservar+una+sesión';
+
+const services = [
+  {
+    name: 'Maderoterapia',
+    slug: '/maderoterapia-cordoba',
+    single: 45,
+    bono4: 160,
+    bono4pp: 40,
+    bono8: 300,
+    bono8pp: 37.5,
+  },
+  {
+    name: 'Masaje Relajante',
+    slug: '/masaje-relajante-cordoba',
+    single: 40,
+    bono4: 140,
+    bono4pp: 35,
+    bono8: 260,
+    bono8pp: 32.5,
+  },
+  {
+    name: 'Masaje Deportivo',
+    slug: '/masaje-deportivo-cordoba',
+    single: 45,
+    bono4: 160,
+    bono4pp: 40,
+    bono8: 300,
+    bono8pp: 37.5,
+  },
+];
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+
+  <main>
+    <!-- Hero -->
+    <section class="relative overflow-hidden pt-32 pb-16 md:pt-40 md:pb-24">
+      <div class="absolute -right-32 -top-32 h-[400px] w-[400px] text-terracota-light/20" aria-hidden="true">
+        <svg viewBox="0 0 600 600" class="h-full w-full">
+          <path d="M423.3,303.5Q407,407,303.5,432.8Q200,458.5,131.8,354.3Q63.5,250,131.8,155.5Q200,61,310.3,74.3Q420.5,87.5,433.8,193.8Q447,300,423.3,303.5Z" fill="currentColor"/>
+        </svg>
+      </div>
+
+      <div class="relative mx-auto max-w-4xl px-5 text-center md:px-8">
+        <span class="label gs-reveal mb-4 inline-block rounded-full bg-terracota-light/50 px-4 py-1.5">Tarifas</span>
+        <h1 class="gs-reveal mb-5">Tarifas claras, sin sorpresas</h1>
+        <p class="gs-reveal subtitle mx-auto max-w-lg text-lg md:text-xl">
+          Todos los precios incluyen desplazamiento a domicilio en Córdoba
+        </p>
+      </div>
+    </section>
+
+    <!-- Primera sesión destacada -->
+    <section class="pb-16 md:pb-24">
+      <div class="mx-auto max-w-4xl px-5 md:px-8">
+        <div class="gs-reveal overflow-hidden rounded-[2rem] bg-terracota p-1.5">
+          <div class="flex flex-col items-center gap-6 rounded-[calc(2rem-0.375rem)] bg-terracota px-8 py-10 text-center text-cream md:flex-row md:justify-between md:px-12 md:text-left">
+            <div>
+              <span class="mb-2 inline-block text-xs font-medium uppercase tracking-widest text-cream/60">Oferta de bienvenida</span>
+              <h2 class="mb-2 font-display text-4xl font-light md:text-5xl">Primera sesión — 35 €</h2>
+              <p class="text-cream/70 md:text-lg">Válido para cualquier servicio. Así puedes probar sin compromiso.</p>
+            </div>
+            <a
+              href={whatsappLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="shrink-0 rounded-full bg-white px-8 py-4 text-sm font-medium uppercase tracking-widest text-terracota transition-all duration-500 hover:bg-cream active:scale-[0.97]"
+              style="transition-timing-function: var(--ease-spring);"
+            >
+              Reservar primera sesión
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabla de precios -->
+    <section class="py-16 md:py-24 bg-beige/40">
+      <div class="mx-auto max-w-5xl px-5 md:px-8">
+        <div class="mb-12 text-center">
+          <span class="label gs-reveal mb-4 inline-block">Precios por servicio</span>
+          <h2 class="gs-reveal">Compara y elige</h2>
+        </div>
+
+        <!-- Desktop table -->
+        <div class="gs-reveal hidden overflow-hidden rounded-[2rem] ring-1 ring-brown/5 md:block">
+          <table class="w-full">
+            <thead>
+              <tr class="bg-white/80">
+                <th class="px-8 py-5 text-left font-display text-lg font-light tracking-tight text-brown">Servicio</th>
+                <th class="px-6 py-5 text-center font-display text-lg font-light tracking-tight text-brown">Sesión suelta</th>
+                <th class="px-6 py-5 text-center font-display text-lg font-light tracking-tight text-brown">Bono 4</th>
+                <th class="px-6 py-5 text-center font-display text-lg font-light tracking-tight text-brown">Bono 8</th>
+              </tr>
+            </thead>
+            <tbody>
+              {services.map((s, i) => (
+                <tr class:list={[i % 2 === 0 ? 'bg-white/40' : 'bg-white/60']}>
+                  <td class="px-8 py-5">
+                    <a href={s.slug} class="font-medium text-brown transition-colors duration-300 hover:text-terracota">{s.name}</a>
+                  </td>
+                  <td class="px-6 py-5 text-center">
+                    <span class="font-display text-2xl font-light text-brown">{s.single} €</span>
+                  </td>
+                  <td class="px-6 py-5 text-center">
+                    <span class="font-display text-2xl font-light text-brown">{s.bono4} €</span>
+                    <span class="block text-xs text-brown-light">{s.bono4pp} €/sesión</span>
+                  </td>
+                  <td class="px-6 py-5 text-center">
+                    <span class="font-display text-2xl font-light text-terracota">{s.bono8} €</span>
+                    <span class="block text-xs text-brown-light">{s.bono8pp.toFixed(2).replace('.', ',')} €/sesión</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Mobile cards -->
+        <div class="space-y-6 md:hidden">
+          {services.map((s) => (
+            <div class="gs-reveal rounded-[1.5rem] bg-white/60 p-6 ring-1 ring-brown/5">
+              <a href={s.slug} class="mb-4 block font-display text-2xl font-light tracking-tight text-brown">{s.name}</a>
+              <div class="grid grid-cols-3 gap-3 text-center">
+                <div class="rounded-xl bg-cream/80 p-3">
+                  <span class="block text-[10px] font-medium uppercase tracking-widest text-brown-light">Suelta</span>
+                  <span class="font-display text-xl font-light text-brown">{s.single} €</span>
+                </div>
+                <div class="rounded-xl bg-cream/80 p-3">
+                  <span class="block text-[10px] font-medium uppercase tracking-widest text-brown-light">Bono 4</span>
+                  <span class="font-display text-xl font-light text-brown">{s.bono4} €</span>
+                  <span class="block text-[9px] text-brown-light">{s.bono4pp} €/ses</span>
+                </div>
+                <div class="rounded-xl bg-terracota-light/30 p-3">
+                  <span class="block text-[10px] font-medium uppercase tracking-widest text-terracota">Bono 8</span>
+                  <span class="font-display text-xl font-light text-terracota">{s.bono8} €</span>
+                  <span class="block text-[9px] text-brown-light">{s.bono8pp.toFixed(2).replace('.', ',')} €/ses</span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Notas de pago -->
+    <section class="py-16 md:py-24">
+      <div class="mx-auto max-w-3xl px-5 md:px-8">
+        <div class="mb-10 text-center">
+          <span class="label gs-reveal mb-4 inline-block">Información de pago</span>
+          <h2 class="gs-reveal">Cómo funciona</h2>
+        </div>
+        <div class="gs-reveal grid gap-4 sm:grid-cols-2">
+          <div class="rounded-2xl bg-white/60 p-6 ring-1 ring-brown/5">
+            <h3 class="mb-2 font-display text-lg font-light tracking-tight">Métodos de pago</h3>
+            <p class="text-sm text-brown-light">Efectivo o Bizum. Se paga el mismo día de la sesión.</p>
+          </div>
+          <div class="rounded-2xl bg-white/60 p-6 ring-1 ring-brown/5">
+            <h3 class="mb-2 font-display text-lg font-light tracking-tight">Bonos</h3>
+            <p class="text-sm text-brown-light">Se abonan al inicio de la primera sesión del bono. No caducan.</p>
+          </div>
+          <div class="rounded-2xl bg-white/60 p-6 ring-1 ring-brown/5">
+            <h3 class="mb-2 font-display text-lg font-light tracking-tight">Desplazamiento</h3>
+            <p class="text-sm text-brown-light">Siempre incluido en el precio para toda Córdoba capital y alrededores.</p>
+          </div>
+          <div class="rounded-2xl bg-white/60 p-6 ring-1 ring-brown/5">
+            <h3 class="mb-2 font-display text-lg font-light tracking-tight">Cancelaciones</h3>
+            <p class="text-sm text-brown-light">Si necesitas cancelar, avisa con al menos 12 horas de antelación.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <ServiceCTA />
+  </main>
+
+  <Footer />
+  <WhatsAppButton />
+  <script>import '../scripts/animations.ts';</script>
+</Layout>

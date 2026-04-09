@@ -1,0 +1,115 @@
+---
+const faqs = [
+  {
+    question: '¿Qué necesitas tener en casa para la sesión?',
+    answer: 'Solo un espacio tranquilo de unos 10-12 m². Yo llego con la camilla profesional, aceites y todo el material. Tú no tienes que preparar nada.',
+  },
+  {
+    question: '¿Cuánto dura una sesión?',
+    answer: 'Entre 50 y 60 minutos. El precio incluye el tiempo de preparación y los consejos finales.',
+  },
+  {
+    question: '¿Con qué antelación hay que reservar?',
+    answer: 'Con 24-48 horas suele haber disponibilidad. Los fines de semana se llenan antes, mejor reservar con más tiempo.',
+  },
+  {
+    question: '¿Cómo se paga?',
+    answer: 'Efectivo o Bizum el mismo día. Los bonos se abonan al inicio de la primera sesión del bono.',
+  },
+  {
+    question: '¿El desplazamiento tiene coste adicional?',
+    answer: 'No. Está completamente incluido para toda Córdoba.',
+  },
+];
+---
+
+<section id="faq" class="relative py-24 md:py-36">
+  <div class="mx-auto max-w-3xl px-5 md:px-8">
+    <!-- Header -->
+    <div class="mb-16 text-center md:mb-20">
+      <span class="label gs-reveal mb-4 inline-block">Preguntas frecuentes</span>
+      <h2 class="gs-reveal">
+        Todo lo que necesitas saber
+      </h2>
+    </div>
+
+    <!-- Accordion -->
+    <div class="space-y-3" id="faq-list">
+      {faqs.map((faq, i) => (
+        <div
+          class="gs-reveal faq-item rounded-2xl bg-white/60 ring-1 ring-brown/5 transition-all duration-500 hover:bg-white hover:shadow-[0_8px_32px_rgba(92,56,37,0.05)]"
+          style="transition-timing-function: var(--ease-spring);"
+        >
+          <button
+            class="faq-trigger flex w-full items-center justify-between gap-4 px-7 py-5 text-left"
+            aria-expanded="false"
+            aria-controls={`faq-answer-${i}`}
+          >
+            <span class="font-display text-lg font-light tracking-tight text-brown md:text-xl">
+              {faq.question}
+            </span>
+            <span class="faq-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-terracota-light/40 transition-all duration-500" style="transition-timing-function: var(--ease-spring);">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" class="text-terracota transition-transform duration-500" style="transition-timing-function: var(--ease-spring);">
+                <path d="M12 5v14M5 12h14"/>
+              </svg>
+            </span>
+          </button>
+          <div
+            id={`faq-answer-${i}`}
+            class="faq-content grid grid-rows-[0fr] transition-[grid-template-rows] duration-500"
+            style="transition-timing-function: var(--ease-out-expo);"
+            role="region"
+          >
+            <div class="overflow-hidden">
+              <p class="px-7 pb-6 text-brown-light leading-relaxed">
+                {faq.answer}
+              </p>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- FAQ Schema -->
+<script type="application/ld+json" set:html={JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": faqs.map(f => ({
+    "@type": "Question",
+    "name": f.question,
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": f.answer,
+    }
+  }))
+})} />
+
+<script>
+  document.querySelectorAll('.faq-trigger').forEach((trigger) => {
+    trigger.addEventListener('click', () => {
+      const item = trigger.closest('.faq-item');
+      const content = item?.querySelector('.faq-content') as HTMLElement;
+      const icon = item?.querySelector('.faq-icon svg') as HTMLElement;
+      const isOpen = trigger.getAttribute('aria-expanded') === 'true';
+
+      // Close all others
+      document.querySelectorAll('.faq-item').forEach((otherItem) => {
+        if (otherItem !== item) {
+          const otherTrigger = otherItem.querySelector('.faq-trigger');
+          const otherContent = otherItem.querySelector('.faq-content') as HTMLElement;
+          const otherIcon = otherItem.querySelector('.faq-icon svg') as HTMLElement;
+          otherTrigger?.setAttribute('aria-expanded', 'false');
+          if (otherContent) otherContent.style.gridTemplateRows = '0fr';
+          if (otherIcon) otherIcon.style.transform = 'rotate(0deg)';
+        }
+      });
+
+      // Toggle current
+      trigger.setAttribute('aria-expanded', String(!isOpen));
+      if (content) content.style.gridTemplateRows = isOpen ? '0fr' : '1fr';
+      if (icon) icon.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(45deg)';
+    });
+  });
+</script>

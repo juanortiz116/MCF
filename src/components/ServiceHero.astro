@@ -1,0 +1,48 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  photoAlt: string;
+}
+
+const { eyebrow, title, subtitle, description, photoAlt } = Astro.props;
+---
+
+<section class="relative overflow-hidden pt-32 pb-20 md:pt-40 md:pb-28">
+  <!-- Decorative blob -->
+  <div class="absolute -right-40 -top-40 h-[500px] w-[500px] text-terracota-light/20 md:h-[650px] md:w-[650px]" aria-hidden="true">
+    <svg viewBox="0 0 600 600" class="h-full w-full">
+      <path d="M423.3,303.5Q407,407,303.5,432.8Q200,458.5,131.8,354.3Q63.5,250,131.8,155.5Q200,61,310.3,74.3Q420.5,87.5,433.8,193.8Q447,300,423.3,303.5Z" fill="currentColor"/>
+    </svg>
+  </div>
+
+  <div class="relative mx-auto grid max-w-7xl gap-12 px-5 md:grid-cols-[1.2fr_0.8fr] md:items-center md:gap-16 md:px-8">
+    <!-- Text -->
+    <div>
+      <span class="label gs-reveal mb-4 inline-block rounded-full bg-terracota-light/50 px-4 py-1.5">
+        {eyebrow}
+      </span>
+      <h1 class="gs-reveal mb-4">{title}</h1>
+      <p class="subtitle gs-reveal mb-6 text-xl md:text-2xl">{subtitle}</p>
+      <p class="gs-reveal max-w-[55ch] text-brown-light leading-relaxed md:text-lg">
+        {description}
+      </p>
+      <div class="gs-reveal mt-8">
+        <slot name="cta" />
+      </div>
+    </div>
+
+    <!-- Photo -->
+    <div class="flex justify-center md:justify-end">
+      <div
+        class="gs-reveal photo-placeholder h-[320px] w-[280px] md:h-[420px] md:w-[350px]"
+        role="img"
+        aria-label={photoAlt}
+      >
+        FOTO
+      </div>
+    </div>
+  </div>
+</section>

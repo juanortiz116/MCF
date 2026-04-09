@@ -1,0 +1,40 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import Services from '../components/Services.astro';
+import WhyHome from '../components/WhyHome.astro';
+import About from '../components/About.astro';
+import Testimonials from '../components/Testimonials.astro';
+import Coverage from '../components/Coverage.astro';
+import FAQ from '../components/FAQ.astro';
+import CTAFinal from '../components/CTAFinal.astro';
+import Footer from '../components/Footer.astro';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
+
+const title = 'Masajes a Domicilio en Córdoba | Mari Carmen Figueras';
+const description = 'Masajista a domicilio en Córdoba. Maderoterapia corporal, masaje relajante y deportivo. Reserva por WhatsApp. Desde 35€. Desplazamiento incluido.';
+---
+
+<Layout title={title} description={description}>
+  <Nav />
+
+  <main>
+    <Hero />
+    <Services />
+    <WhyHome />
+    <About />
+    <Testimonials />
+    <Coverage />
+    <FAQ />
+    <CTAFinal />
+  </main>
+
+  <Footer />
+  <WhatsAppButton />
+
+  <!-- GSAP animations — loaded as module, deferred -->
+  <script>
+    import '../scripts/animations.ts';
+  </script>
+</Layout>
