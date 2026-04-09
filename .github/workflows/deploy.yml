@@ -25,9 +25,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-        env:
-          SITE: https://juanortiz116.github.io
-          BASE: /MCF
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist/
