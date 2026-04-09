@@ -3,7 +3,8 @@ import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  site: 'https://maricarmenfigueras.es',
+  site: process.env.SITE || 'https://maricarmenfigueras.es',
+  base: process.env.BASE || '/',
   vite: {
     plugins: [tailwindcss()],
   },
