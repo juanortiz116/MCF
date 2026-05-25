@@ -1,5 +1,7 @@
 ---
-const whatsappLink = 'https://wa.me/34600000000?text=Hola+Mari+Carmen,+me+gustaría+reservar+una+sesión';
+import { getContact, buildWhatsappLink } from '../lib/contact-static';
+const contact = getContact();
+const whatsappLink = buildWhatsappLink(contact);
 ---
 
 <a

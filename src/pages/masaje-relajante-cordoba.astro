@@ -1,14 +1,20 @@
 ---
+export const prerender = false;
 import Layout from '../layouts/Layout.astro';
 import Nav from '../components/Nav.astro';
 import ServiceHero from '../components/ServiceHero.astro';
 import ServiceCTA from '../components/ServiceCTA.astro';
 import Footer from '../components/Footer.astro';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
+import { getConfig, getContact, buildWhatsappLink } from '../lib/config';
+
+const contact = getContact();
+const cfg = await getConfig();
+const p = cfg.pricing.relajante;
+const whatsappLink = buildWhatsappLink(contact, 'Hola Mari Carmen, me interesa el masaje relajante');
 
 const title = 'Masaje Relajante a Domicilio en Córdoba | Mari Carmen Figueras';
-const description = 'Masaje relajante a domicilio en Córdoba. Libera tensión, calma el sistema nervioso y descansa de verdad sin moverte de casa. Desde 40€. Desplazamiento incluido.';
-const whatsappLink = 'https://wa.me/34600000000?text=Hola+Mari+Carmen,+me+interesa+el+masaje+relajante';
+const description = `Masaje relajante a domicilio en Córdoba. Libera tensión, calma el sistema nervioso y descansa de verdad sin moverte de casa. Desde ${p.single}€. Desplazamiento incluido.`;
 
 const benefits = [
   'Reduce el estrés y la ansiedad',
@@ -44,26 +50,33 @@ const steps = [
   },
 ];
 
-const schema = {
-  "@context": "https://schema.org",
-  "@type": "Service",
-  "name": "Masaje Relajante a Domicilio en Córdoba",
-  "provider": {
-    "@type": "LocalBusiness",
-    "name": "Mari Carmen Figueras",
-    "url": "https://maricarmenfigueras.es"
-  },
-  "areaServed": { "@type": "City", "name": "Córdoba" },
-  "description": "Masaje relajante a domicilio en Córdoba. Libera tensión, calma el sistema nervioso y descansa de verdad.",
-  "offers": {
-    "@type": "Offer",
-    "price": "40",
-    "priceCurrency": "EUR"
-  }
+const serviceSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  serviceType: 'Masaje relajante',
+  name: 'Masaje Relajante a Domicilio en Córdoba',
+  provider: { '@id': 'https://maricarmenfigueras.es/#business' },
+  areaServed: { '@type': 'City', name: 'Córdoba' },
+  description: 'Masaje relajante a domicilio en Córdoba. Libera tensión, calma el sistema nervioso y descansa de verdad.',
+  offers: [
+    { '@type': 'Offer', name: 'Primera sesión', price: p.firstSession, priceCurrency: 'EUR' },
+    { '@type': 'Offer', name: 'Sesión suelta', price: p.single, priceCurrency: 'EUR' },
+    { '@type': 'Offer', name: 'Bono 4 sesiones', price: p.bono4, priceCurrency: 'EUR' },
+    { '@type': 'Offer', name: 'Bono 8 sesiones', price: p.bono8, priceCurrency: 'EUR' },
+  ],
+};
+
+const breadcrumbs = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Inicio', item: 'https://maricarmenfigueras.es/' },
+    { '@type': 'ListItem', position: 2, name: 'Masaje Relajante Córdoba', item: 'https://maricarmenfigueras.es/masaje-relajante-cordoba' },
+  ],
 };
 ---
 
-<Layout title={title} description={description} schema={schema}>
+<Layout title={title} description={description} extraSchemas={[serviceSchema, breadcrumbs]}>
   <Nav />
 
   <main>
@@ -167,27 +180,27 @@ const schema = {
         <div class="gs-reveal grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <div class="rounded-[1.5rem] bg-terracota p-7 text-cream ring-1 ring-terracota-dark/20">
             <span class="mb-1 block text-xs font-medium uppercase tracking-widest text-cream/60">Primera sesión</span>
-            <p class="mb-2 font-display text-4xl font-light">35 €</p>
+            <p class="mb-2 font-display text-4xl font-light">{p.firstSession} €</p>
             <p class="text-sm text-cream/70">Precio especial de bienvenida.</p>
           </div>
           <div class="rounded-[1.5rem] bg-white/70 p-7 ring-1 ring-brown/5">
             <span class="mb-1 block text-xs font-medium uppercase tracking-widest text-brown-light">Sesión suelta</span>
-            <p class="mb-2 font-display text-4xl font-light text-brown">40 €</p>
+            <p class="mb-2 font-display text-4xl font-light text-brown">{p.single} €</p>
             <p class="text-sm text-brown-light">Desplazamiento incluido.</p>
           </div>
           <div class="rounded-[1.5rem] bg-white/70 p-7 ring-1 ring-brown/5">
             <span class="mb-1 block text-xs font-medium uppercase tracking-widest text-brown-light">Bono 4 sesiones</span>
-            <p class="mb-2 font-display text-4xl font-light text-brown">140 €</p>
-            <p class="text-sm text-brown-light">35 €/sesión.</p>
+            <p class="mb-2 font-display text-4xl font-light text-brown">{p.bono4} €</p>
+            <p class="text-sm text-brown-light">{(p.bono4 / 4).toFixed(2).replace('.', ',').replace(',00', '')} €/sesión.</p>
           </div>
           <div class="rounded-[1.5rem] bg-sage-light/40 p-7 ring-1 ring-sage/10 sm:col-span-2 lg:col-span-3">
             <div class="flex flex-col items-center gap-2 text-center sm:flex-row sm:justify-between sm:text-left">
               <div>
                 <span class="mb-1 block text-xs font-medium uppercase tracking-widest text-sage">Bono 8 sesiones — Mejor precio</span>
-                <p class="font-display text-4xl font-light text-brown">260 €</p>
-                <p class="text-sm text-brown-light">32,50 €/sesión.</p>
+                <p class="font-display text-4xl font-light text-brown">{p.bono8} €</p>
+                <p class="text-sm text-brown-light">{(p.bono8 / 8).toFixed(2).replace('.', ',').replace(',00', '')} €/sesión.</p>
               </div>
-              <a href={whatsappLink} target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex items-center gap-2 rounded-full bg-terracota px-6 py-3 text-sm font-medium uppercase tracking-widest text-cream transition-all duration-500 hover:bg-terracota-dark active:scale-[0.97] sm:mt-0" style="transition-timing-function: var(--ease-spring);">Reservar</a>
+              <a href="/reservar" class="mt-4 inline-flex items-center gap-2 rounded-full bg-terracota px-6 py-3 text-sm font-medium uppercase tracking-widest text-cream transition-all duration-500 hover:bg-terracota-dark active:scale-[0.97] sm:mt-0" style="transition-timing-function: var(--ease-spring);">Reservar</a>
             </div>
           </div>
         </div>

@@ -1,0 +1,151 @@
+---
+export const prerender = false;
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { getBookings } from '../../lib/blobs';
+import { calculateDaySummary } from '../../lib/schedule';
+import { SERVICE_LABELS } from '../../types';
+
+const today = new Date().toISOString().slice(0, 10);
+const todayLabel = new Date(today + 'T12:00:00').toLocaleDateString('es-ES', {
+  weekday: 'long', day: 'numeric', month: 'long'
+});
+
+const allBookings = await getBookings();
+const todayBookings = allBookings
+  .filter((b) => b.date === today && b.status !== 'cancelled')
+  .sort((a, b) => a.time.localeCompare(b.time));
+
+const pendingAll = allBookings.filter((b) => b.status === 'pending');
+const thisMonth = today.slice(0, 7);
+const monthBookings = allBookings.filter(
+  (b) => b.date.startsWith(thisMonth) && b.status === 'confirmed'
+);
+
+const summary = await calculateDaySummary(todayBookings);
+---
+
+<AdminLayout title="Dashboard" activeSection="dashboard">
+  <div class="md:ml-56">
+
+    <!-- Saludo -->
+    <div class="mb-8">
+      <p class="label mb-1">Hoy, {todayLabel}</p>
+      <h1 class="font-display text-3xl font-light text-brown md:text-4xl">
+        Buenos días, Mari Carmen
+      </h1>
+    </div>
+
+    <!-- Stats rápidas -->
+    <div class="mb-8 grid grid-cols-2 gap-4 md:grid-cols-4">
+      {[
+        { label: 'Citas hoy', value: todayBookings.length, color: 'terracota', icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>` },
+        { label: 'Pendientes', value: pendingAll.length, color: 'gold', icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>` },
+        { label: 'Confirmadas este mes', value: monthBookings.length, color: 'sage', icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>` },
+        { label: 'Ingresos estimados hoy', value: `${summary.estimatedRevenue} €`, color: 'brown', icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>` },
+      ].map((stat) => (
+        <div class="rounded-2xl border border-brown/8 bg-white p-5">
+          <div class={`mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-${stat.color}-light text-${stat.color}`} set:html={stat.icon} />
+          <p class="font-display text-2xl font-light text-brown">{stat.value}</p>
+          <p class="text-xs text-brown-light mt-0.5">{stat.label}</p>
+        </div>
+      ))}
+    </div>
+
+    <!-- Pendientes de confirmar -->
+    {pendingAll.length > 0 && (
+      <div class="mb-8">
+        <div class="mb-4 flex items-center justify-between">
+          <h2 class="font-display text-xl font-light text-brown">
+            Pendientes de confirmación
+            <span class="ml-2 rounded-full bg-terracota px-2.5 py-0.5 text-xs text-cream">{pendingAll.length}</span>
+          </h2>
+          <a href="/admin/reservas" class="label text-brown-light hover:text-terracota transition-colors">Ver todas →</a>
+        </div>
+
+        <div class="space-y-3">
+          {pendingAll.slice(0, 3).map((b) => {
+            const dateLabel = new Date(b.date + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+            return (
+              <div class="flex items-center justify-between rounded-2xl border border-gold/30 bg-beige/40 p-4">
+                <div>
+                  <p class="font-medium text-brown">{b.clientName}</p>
+                  <p class="text-sm text-brown-light">{SERVICE_LABELS[b.service]} · {dateLabel} · {b.time} · {b.neighborhood}</p>
+                </div>
+                <div class="flex gap-2">
+                  <button
+                    class="confirm-btn rounded-full bg-sage-light px-3 py-1.5 text-xs font-medium text-sage transition-colors hover:bg-sage hover:text-white"
+                    data-id={b.id} data-action="confirmed"
+                  >
+                    Confirmar
+                  </button>
+                  <button
+                    class="confirm-btn rounded-full bg-terracota-light px-3 py-1.5 text-xs font-medium text-terracota transition-colors hover:bg-terracota hover:text-white"
+                    data-id={b.id} data-action="cancelled"
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    )}
+
+    <!-- Agenda de hoy -->
+    <div>
+      <div class="mb-4 flex items-center justify-between">
+        <h2 class="font-display text-xl font-light text-brown">Agenda de hoy</h2>
+        <a href="/admin/logistica" class="label text-brown-light hover:text-terracota transition-colors">Plan completo →</a>
+      </div>
+
+      {todayBookings.length === 0 ? (
+        <div class="rounded-2xl border border-brown/8 bg-white p-10 text-center">
+          <p class="font-display text-2xl font-light text-brown-light mb-2">Día libre</p>
+          <p class="text-sm text-brown-light">No tienes citas confirmadas para hoy.</p>
+          <a href="/admin/disponibilidad" class="mt-4 inline-block label text-terracota hover:underline">Gestionar disponibilidad →</a>
+        </div>
+      ) : (
+        <div class="space-y-3">
+          {todayBookings.map((b) => (
+            <div class={`flex items-center gap-4 rounded-2xl border p-4 bg-white ${b.status === 'confirmed' ? 'border-sage/30' : 'border-gold/30'}`}>
+              <div class="flex h-14 w-14 flex-shrink-0 flex-col items-center justify-center rounded-xl bg-cream">
+                <p class="font-display text-lg font-light text-terracota leading-none">{b.time}</p>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="font-medium text-brown truncate">{b.clientName}</p>
+                <p class="text-sm text-brown-light truncate">{SERVICE_LABELS[b.service]} · {b.neighborhood}</p>
+                <p class="text-xs text-brown-light/60 truncate">{b.address}</p>
+              </div>
+              <span class={`rounded-full px-3 py-1 text-xs font-medium ${
+                b.status === 'confirmed' ? 'bg-sage-light text-sage' : 'bg-beige text-gold'
+              }`}>
+                {b.status === 'confirmed' ? 'Confirmada' : 'Pendiente'}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+
+  </div>
+</AdminLayout>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.confirm-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.dataset.id!;
+      const status = btn.dataset.action!;
+      btn.disabled = true;
+
+      const res = await fetch('/api/admin/bookings', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, status }),
+      });
+
+      if (res.ok) window.location.reload();
+      else { btn.disabled = false; alert('Error al actualizar'); }
+    });
+  });
+</script>

@@ -1,0 +1,323 @@
+---
+export const prerender = false;
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { getBookings } from '../../lib/blobs';
+import { getConfig } from '../../lib/config';
+import { SERVICE_LABELS } from '../../types';
+
+const allBookings = await getBookings();
+const cfg = await getConfig();
+const templates = cfg.templates;
+
+// Ordenar: pendientes primero, luego por fecha descendente
+const sorted = [...allBookings].sort((a, b) => {
+  if (a.status === 'pending' && b.status !== 'pending') return -1;
+  if (b.status === 'pending' && a.status !== 'pending') return 1;
+  return b.date.localeCompare(a.date) || b.time.localeCompare(a.time);
+});
+
+function formatDate(date: string) {
+  return new Date(date + 'T12:00:00').toLocaleDateString('es-ES', {
+    weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
+  });
+}
+
+const statusLabels: Record<string, string> = {
+  pending: 'Pendiente',
+  confirmed: 'Confirmada',
+  cancelled: 'Cancelada',
+};
+const statusColors: Record<string, string> = {
+  pending: 'bg-beige text-gold border-gold/30',
+  confirmed: 'bg-sage-light text-sage border-sage/30',
+  cancelled: 'bg-terracota-light text-terracota border-terracota/30',
+};
+---
+
+<AdminLayout title="Reservas" activeSection="reservas">
+  <div class="md:ml-56">
+
+    <div class="mb-8 flex items-start justify-between">
+      <div>
+        <p class="label mb-1">Gestión</p>
+        <h1 class="font-display text-3xl font-light text-brown md:text-4xl">Reservas</h1>
+      </div>
+      <!-- Filtros -->
+      <div id="filter-tabs" class="flex rounded-xl bg-white border border-brown/10 p-1 gap-1">
+        {(['all', 'pending', 'confirmed', 'cancelled'] as const).map((f) => (
+          <button
+            class="filter-btn rounded-lg px-3 py-1.5 text-xs font-medium transition-all"
+            data-filter={f}
+          >
+            {f === 'all' ? 'Todas' : statusLabels[f]}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    {sorted.length === 0 ? (
+      <div class="rounded-2xl border border-brown/8 bg-white p-12 text-center">
+        <p class="font-display text-2xl font-light text-brown-light">Sin reservas aún</p>
+        <p class="mt-2 text-sm text-brown-light">Cuando los clientes reserven, aparecerán aquí.</p>
+      </div>
+    ) : (
+      <div id="bookings-list" class="space-y-3">
+        {sorted.map((b) => (
+          <div
+            class={`booking-card rounded-2xl border bg-white p-5 transition-all`}
+            data-status={b.status}
+            data-id={b.id}
+          >
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-3 mb-2 flex-wrap">
+                  <p class="font-medium text-brown">{b.clientName}</p>
+                  <span class={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusColors[b.status]}`}>
+                    {statusLabels[b.status]}
+                  </span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-x-6 gap-y-1 text-sm md:grid-cols-3">
+                  <div>
+                    <span class="text-brown-light">Servicio</span>
+                    <p class="font-medium text-brown">{SERVICE_LABELS[b.service]}</p>
+                  </div>
+                  <div>
+                    <span class="text-brown-light">Fecha y hora</span>
+                    <p class="font-medium text-brown">{formatDate(b.date)} · {b.time}</p>
+                  </div>
+                  <div>
+                    <span class="text-brown-light">Teléfono</span>
+                    <a href={`tel:${b.clientPhone}`} class="font-medium text-terracota hover:underline">{b.clientPhone}</a>
+                  </div>
+                  <div class="col-span-2 md:col-span-1">
+                    <span class="text-brown-light">Dirección</span>
+                    <p class="font-medium text-brown truncate">{b.address}</p>
+                  </div>
+                  <div>
+                    <span class="text-brown-light">Barrio</span>
+                    <p class="font-medium text-brown">{b.neighborhood}</p>
+                  </div>
+                  {b.notes && (
+                    <div class="col-span-2 md:col-span-3">
+                      <span class="text-brown-light">Notas</span>
+                      <p class="text-brown">{b.notes}</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <!-- Acciones -->
+              <div class="flex flex-col gap-2 flex-shrink-0">
+                {b.status === 'pending' && (
+                  <>
+                    <button
+                      class="action-btn rounded-xl bg-sage-light px-4 py-2 text-xs font-medium text-sage transition-colors hover:bg-sage hover:text-white"
+                      data-id={b.id} data-action="confirmed"
+                    >
+                      ✓ Confirmar
+                    </button>
+                    <button
+                      class="action-btn rounded-xl bg-terracota-light px-4 py-2 text-xs font-medium text-terracota transition-colors hover:bg-terracota hover:text-white"
+                      data-id={b.id} data-action="cancelled"
+                    >
+                      ✗ Cancelar
+                    </button>
+                  </>
+                )}
+                {b.status === 'confirmed' && (
+                  <button
+                    class="action-btn rounded-xl border border-brown/10 px-4 py-2 text-xs font-medium text-brown-light transition-colors hover:bg-terracota-light/30"
+                    data-id={b.id} data-action="cancelled"
+                  >
+                    Cancelar
+                  </button>
+                )}
+                <div class="relative wa-wrapper">
+                  <button
+                    class="wa-toggle w-full rounded-xl border border-brown/10 px-4 py-2 text-xs font-medium text-brown-light transition-colors hover:bg-sage-light hover:text-sage"
+                    data-id={b.id}
+                  >
+                    WhatsApp ▾
+                  </button>
+                  <div
+                    class="wa-menu hidden absolute right-0 top-full mt-1 z-20 min-w-[220px] rounded-xl border border-brown/10 bg-white shadow-[0_8px_32px_rgba(92,56,37,0.1)] p-1"
+                    data-name={b.clientName}
+                    data-phone={b.clientPhone}
+                    data-service={SERVICE_LABELS[b.service]}
+                    data-date={b.date}
+                    data-time={b.time}
+                    data-address={b.address}
+                  >
+                    {templates.map((t) => (
+                      <button class="wa-tpl block w-full text-left rounded-lg px-3 py-2 text-xs text-brown hover:bg-cream transition-colors" data-body={t.body}>
+                        {t.name}
+                      </button>
+                    ))}
+                    <a
+                      href={`https://wa.me/${b.clientPhone.replace(/\D/g,'')}`}
+                      target="_blank"
+                      class="block rounded-lg px-3 py-2 text-xs text-brown-light border-t border-brown/5 mt-1 hover:bg-cream transition-colors"
+                    >
+                      Abrir chat sin plantilla →
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Nota interna expandible -->
+            <div class="note-section mt-4 border-t border-brown/8 pt-4 hidden">
+              <label class="label mb-2 block text-[10px]">Nota interna</label>
+              <div class="flex gap-2">
+                <input
+                  type="text"
+                  class="note-input flex-1 rounded-lg border border-brown/15 bg-cream px-3 py-2 text-sm text-brown outline-none focus:border-terracota/50"
+                  placeholder="Añade una nota…"
+                  value={b.notes}
+                />
+                <button class="save-note-btn rounded-lg bg-terracota-light px-3 py-2 text-xs font-medium text-terracota hover:bg-terracota hover:text-cream" data-id={b.id}>
+                  Guardar
+                </button>
+              </div>
+            </div>
+
+            <button class="toggle-note mt-3 text-xs text-brown-light hover:text-brown transition-colors" data-id={b.id}>
+              + Nota interna
+            </button>
+          </div>
+        ))}
+      </div>
+    )}
+  </div>
+</AdminLayout>
+
+<style>
+  .filter-btn { color: var(--color-brown-light); }
+  .filter-btn.active { background: var(--color-terracota-light); color: var(--color-terracota); }
+  .booking-card.hidden { display: none; }
+</style>
+
+<script>
+  // Filtros
+  let activeFilter = 'all';
+
+  document.querySelectorAll<HTMLButtonElement>('.filter-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeFilter = btn.dataset.filter!;
+      document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      document.querySelectorAll<HTMLElement>('.booking-card').forEach((card) => {
+        const status = card.dataset.status!;
+        if (activeFilter === 'all' || status === activeFilter) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    });
+  });
+
+  // Init: activar "Todas"
+  document.querySelector('[data-filter="all"]')?.classList.add('active');
+
+  // Acciones confirm/cancel
+  document.querySelectorAll<HTMLButtonElement>('.action-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.dataset.id!;
+      const action = btn.dataset.action!;
+      btn.disabled = true;
+
+      const res = await fetch('/api/admin/bookings', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, status: action }),
+      });
+
+      if (res.ok) window.location.reload();
+      else { btn.disabled = false; alert('Error al actualizar la reserva.'); }
+    });
+  });
+
+  // Toggle notas
+  document.querySelectorAll<HTMLButtonElement>('.toggle-note').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const card = btn.closest('.booking-card')!;
+      const section = card.querySelector('.note-section')!;
+      section.classList.toggle('hidden');
+    });
+  });
+
+  // Guardar nota (sin tocar el estado)
+  document.querySelectorAll<HTMLButtonElement>('.save-note-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.dataset.id!;
+      const input = btn.previousElementSibling as HTMLInputElement;
+      btn.disabled = true;
+
+      const res = await fetch('/api/admin/bookings', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, notes: input.value }),
+      });
+
+      btn.disabled = false;
+      if (res.ok) btn.textContent = '✓';
+      setTimeout(() => btn.textContent = 'Guardar', 1500);
+    });
+  });
+
+  // ── WhatsApp con plantillas ─────────────────────────────────────
+  function firstName(full: string) {
+    const f = (full || '').trim().split(/\s+/)[0] || '';
+    return f.charAt(0).toUpperCase() + f.slice(1).toLowerCase();
+  }
+  function formatHumanDate(iso: string) {
+    return new Date(iso + 'T12:00:00').toLocaleDateString('es-ES', {
+      weekday: 'long', day: 'numeric', month: 'long'
+    });
+  }
+  function renderTemplate(body: string, vars: Record<string, string>) {
+    return body
+      .replaceAll('{{nombre}}', vars.nombre || '')
+      .replaceAll('{{fecha}}', vars.fecha || '')
+      .replaceAll('{{hora}}', vars.hora || '')
+      .replaceAll('{{servicio}}', vars.servicio || '')
+      .replaceAll('{{direccion}}', vars.direccion || '');
+  }
+
+  // Toggle menus
+  document.querySelectorAll<HTMLButtonElement>('.wa-toggle').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const menu = btn.nextElementSibling as HTMLElement | null;
+      // Cierra otros menus
+      document.querySelectorAll('.wa-menu').forEach((m) => { if (m !== menu) m.classList.add('hidden'); });
+      menu?.classList.toggle('hidden');
+    });
+  });
+  document.addEventListener('click', () => {
+    document.querySelectorAll('.wa-menu').forEach((m) => m.classList.add('hidden'));
+  });
+
+  // Click en una plantilla → abre WhatsApp con el texto renderizado
+  document.querySelectorAll<HTMLButtonElement>('.wa-tpl').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const menu = btn.closest('.wa-menu') as HTMLElement;
+      const body = btn.dataset.body || '';
+      const vars = {
+        nombre: firstName(menu.dataset.name || ''),
+        fecha: formatHumanDate(menu.dataset.date || ''),
+        hora: menu.dataset.time || '',
+        servicio: menu.dataset.service || '',
+        direccion: menu.dataset.address || '',
+      };
+      const text = renderTemplate(body, vars);
+      const phone = (menu.dataset.phone || '').replace(/\D/g, '');
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank');
+      menu.classList.add('hidden');
+    });
+  });
+</script>

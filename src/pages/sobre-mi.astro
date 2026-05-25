@@ -7,9 +7,30 @@ import WhatsAppButton from '../components/WhatsAppButton.astro';
 
 const title = 'Sobre Mí | Mari Carmen Figueras — Terapeuta Corporal en Córdoba';
 const description = 'Conoce a Mari Carmen Figueras, terapeuta corporal a domicilio en Córdoba. Formación deportiva, especializada en maderoterapia y masaje deportivo.';
+
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  '@id': 'https://maricarmenfigueras.es/#person',
+  name: 'Mari Carmen Figueras',
+  jobTitle: 'Terapeuta corporal',
+  worksFor: { '@id': 'https://maricarmenfigueras.es/#business' },
+  knowsAbout: ['Maderoterapia', 'Masaje deportivo', 'Masaje relajante', 'Recuperación muscular'],
+  description: 'Terapeuta corporal a domicilio en Córdoba con formación deportiva. Especializada en maderoterapia, masaje deportivo y masaje relajante.',
+  image: 'https://maricarmenfigueras.es/og-image.jpg',
+};
+
+const breadcrumbs = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Inicio', item: 'https://maricarmenfigueras.es/' },
+    { '@type': 'ListItem', position: 2, name: 'Sobre mí', item: 'https://maricarmenfigueras.es/sobre-mi' },
+  ],
+};
 ---
 
-<Layout title={title} description={description}>
+<Layout title={title} description={description} extraSchemas={[personSchema, breadcrumbs]}>
   <Nav />
 
   <main>

@@ -1,46 +1,71 @@
 ---
+// SSR: lee precios desde el blob editable en /admin/tarifas
+export const prerender = false;
+
 import Layout from '../layouts/Layout.astro';
 import Nav from '../components/Nav.astro';
 import ServiceCTA from '../components/ServiceCTA.astro';
 import Footer from '../components/Footer.astro';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
+import { getConfig, getContact, buildWhatsappLink } from '../lib/config';
+
+const contact = getContact();
+const cfg = await getConfig();
+const whatsappLink = buildWhatsappLink(contact);
 
 const title = 'Tarifas — Masajes a Domicilio en Córdoba | Mari Carmen Figueras';
 const description = 'Precios claros de masajes a domicilio en Córdoba. Maderoterapia, masaje relajante y deportivo. Primera sesión 35€. Bonos de 4 y 8 sesiones. Desplazamiento incluido.';
-const whatsappLink = 'https://wa.me/34600000000?text=Hola+Mari+Carmen,+me+gustaría+reservar+una+sesión';
+
+function perSession(total: number, n: number) {
+  const v = Math.round((total / n) * 100) / 100;
+  return v.toFixed(2).replace('.', ',').replace(',00', '');
+}
 
 const services = [
-  {
-    name: 'Maderoterapia',
-    slug: '/maderoterapia-cordoba',
-    single: 45,
-    bono4: 160,
-    bono4pp: 40,
-    bono8: 300,
-    bono8pp: 37.5,
-  },
-  {
-    name: 'Masaje Relajante',
-    slug: '/masaje-relajante-cordoba',
-    single: 40,
-    bono4: 140,
-    bono4pp: 35,
-    bono8: 260,
-    bono8pp: 32.5,
-  },
-  {
-    name: 'Masaje Deportivo',
-    slug: '/masaje-deportivo-cordoba',
-    single: 45,
-    bono4: 160,
-    bono4pp: 40,
-    bono8: 300,
-    bono8pp: 37.5,
-  },
+  { key: 'maderoterapia', name: 'Maderoterapia', slug: '/maderoterapia-cordoba', p: cfg.pricing.maderoterapia },
+  { key: 'relajante',     name: 'Masaje Relajante', slug: '/masaje-relajante-cordoba', p: cfg.pricing.relajante },
+  { key: 'deportivo',     name: 'Masaje Deportivo', slug: '/masaje-deportivo-cordoba', p: cfg.pricing.deportivo },
 ];
+
+// Schema OfferCatalog basado en los precios actuales del blob
+const offerSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'OfferCatalog',
+  name: 'Tarifas de masajes a domicilio en Córdoba',
+  itemListElement: services.flatMap((s) => ([
+    {
+      '@type': 'Offer',
+      name: `${s.name} — Sesión suelta`,
+      price: s.p.single,
+      priceCurrency: 'EUR',
+      availability: 'https://schema.org/InStock',
+    },
+    {
+      '@type': 'Offer',
+      name: `${s.name} — Bono 4 sesiones`,
+      price: s.p.bono4,
+      priceCurrency: 'EUR',
+    },
+    {
+      '@type': 'Offer',
+      name: `${s.name} — Bono 8 sesiones`,
+      price: s.p.bono8,
+      priceCurrency: 'EUR',
+    },
+  ])),
+};
+
+const breadcrumbs = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Inicio', item: 'https://maricarmenfigueras.es/' },
+    { '@type': 'ListItem', position: 2, name: 'Tarifas', item: 'https://maricarmenfigueras.es/tarifas' },
+  ],
+};
 ---
 
-<Layout title={title} description={description}>
+<Layout title={title} description={description} extraSchemas={[offerSchema, breadcrumbs]}>
   <Nav />
 
   <main>
@@ -53,9 +78,9 @@ const services = [
       </div>
 
       <div class="relative mx-auto max-w-4xl px-5 text-center md:px-8">
-        <span class="label gs-reveal mb-4 inline-block rounded-full bg-terracota-light/50 px-4 py-1.5">Tarifas</span>
-        <h1 class="gs-reveal mb-5">Tarifas claras, sin sorpresas</h1>
-        <p class="gs-reveal subtitle mx-auto max-w-lg text-lg md:text-xl">
+        <span class="label mb-4 inline-block rounded-full bg-terracota-light/50 px-4 py-1.5">Tarifas</span>
+        <h1 class="mb-5">Tarifas claras, sin sorpresas</h1>
+        <p class="subtitle mx-auto max-w-lg text-lg md:text-xl">
           Todos los precios incluyen desplazamiento a domicilio en Córdoba
         </p>
       </div>
@@ -64,17 +89,15 @@ const services = [
     <!-- Primera sesión destacada -->
     <section class="pb-16 md:pb-24">
       <div class="mx-auto max-w-4xl px-5 md:px-8">
-        <div class="gs-reveal overflow-hidden rounded-[2rem] bg-terracota p-1.5">
+        <div class="overflow-hidden rounded-[2rem] bg-terracota p-1.5">
           <div class="flex flex-col items-center gap-6 rounded-[calc(2rem-0.375rem)] bg-terracota px-8 py-10 text-center text-cream md:flex-row md:justify-between md:px-12 md:text-left">
             <div>
               <span class="mb-2 inline-block text-xs font-medium uppercase tracking-widest text-cream/60">Oferta de bienvenida</span>
-              <h2 class="mb-2 font-display text-4xl font-light md:text-5xl">Primera sesión — 35 €</h2>
+              <h2 class="mb-2 font-display text-4xl font-light md:text-5xl">Primera sesión — {cfg.pricing.maderoterapia.firstSession} €</h2>
               <p class="text-cream/70 md:text-lg">Válido para cualquier servicio. Así puedes probar sin compromiso.</p>
             </div>
             <a
-              href={whatsappLink}
-              target="_blank"
-              rel="noopener noreferrer"
+              href="/reservar"
               class="shrink-0 rounded-full bg-white px-8 py-4 text-sm font-medium uppercase tracking-widest text-terracota transition-all duration-500 hover:bg-cream active:scale-[0.97]"
               style="transition-timing-function: var(--ease-spring);"
             >
@@ -89,12 +112,12 @@ const services = [
     <section class="py-16 md:py-24 bg-beige/40">
       <div class="mx-auto max-w-5xl px-5 md:px-8">
         <div class="mb-12 text-center">
-          <span class="label gs-reveal mb-4 inline-block">Precios por servicio</span>
-          <h2 class="gs-reveal">Compara y elige</h2>
+          <span class="label mb-4 inline-block">Precios por servicio</span>
+          <h2>Compara y elige</h2>
         </div>
 
         <!-- Desktop table -->
-        <div class="gs-reveal hidden overflow-hidden rounded-[2rem] ring-1 ring-brown/5 md:block">
+        <div class="hidden overflow-hidden rounded-[2rem] ring-1 ring-brown/5 md:block">
           <table class="w-full">
             <thead>
               <tr class="bg-white/80">
@@ -111,15 +134,15 @@ const services = [
                     <a href={s.slug} class="font-medium text-brown transition-colors duration-300 hover:text-terracota">{s.name}</a>
                   </td>
                   <td class="px-6 py-5 text-center">
-                    <span class="font-display text-2xl font-light text-brown">{s.single} €</span>
+                    <span class="font-display text-2xl font-light text-brown">{s.p.single} €</span>
                   </td>
                   <td class="px-6 py-5 text-center">
-                    <span class="font-display text-2xl font-light text-brown">{s.bono4} €</span>
-                    <span class="block text-xs text-brown-light">{s.bono4pp} €/sesión</span>
+                    <span class="font-display text-2xl font-light text-brown">{s.p.bono4} €</span>
+                    <span class="block text-xs text-brown-light">{perSession(s.p.bono4, 4)} €/sesión</span>
                   </td>
                   <td class="px-6 py-5 text-center">
-                    <span class="font-display text-2xl font-light text-terracota">{s.bono8} €</span>
-                    <span class="block text-xs text-brown-light">{s.bono8pp.toFixed(2).replace('.', ',')} €/sesión</span>
+                    <span class="font-display text-2xl font-light text-terracota">{s.p.bono8} €</span>
+                    <span class="block text-xs text-brown-light">{perSession(s.p.bono8, 8)} €/sesión</span>
                   </td>
                 </tr>
               ))}
@@ -130,22 +153,22 @@ const services = [
         <!-- Mobile cards -->
         <div class="space-y-6 md:hidden">
           {services.map((s) => (
-            <div class="gs-reveal rounded-[1.5rem] bg-white/60 p-6 ring-1 ring-brown/5">
+            <div class="rounded-[1.5rem] bg-white/60 p-6 ring-1 ring-brown/5">
               <a href={s.slug} class="mb-4 block font-display text-2xl font-light tracking-tight text-brown">{s.name}</a>
               <div class="grid grid-cols-3 gap-3 text-center">
                 <div class="rounded-xl bg-cream/80 p-3">
                   <span class="block text-[10px] font-medium uppercase tracking-widest text-brown-light">Suelta</span>
-                  <span class="font-display text-xl font-light text-brown">{s.single} €</span>
+                  <span class="font-display text-xl font-light text-brown">{s.p.single} €</span>
                 </div>
                 <div class="rounded-xl bg-cream/80 p-3">
                   <span class="block text-[10px] font-medium uppercase tracking-widest text-brown-light">Bono 4</span>
-                  <span class="font-display text-xl font-light text-brown">{s.bono4} €</span>
-                  <span class="block text-[9px] text-brown-light">{s.bono4pp} €/ses</span>
+                  <span class="font-display text-xl font-light text-brown">{s.p.bono4} €</span>
+                  <span class="block text-[9px] text-brown-light">{perSession(s.p.bono4, 4)} €/ses</span>
                 </div>
                 <div class="rounded-xl bg-terracota-light/30 p-3">
                   <span class="block text-[10px] font-medium uppercase tracking-widest text-terracota">Bono 8</span>
-                  <span class="font-display text-xl font-light text-terracota">{s.bono8} €</span>
-                  <span class="block text-[9px] text-brown-light">{s.bono8pp.toFixed(2).replace('.', ',')} €/ses</span>
+                  <span class="font-display text-xl font-light text-terracota">{s.p.bono8} €</span>
+                  <span class="block text-[9px] text-brown-light">{perSession(s.p.bono8, 8)} €/ses</span>
                 </div>
               </div>
             </div>
@@ -158,17 +181,17 @@ const services = [
     <section class="py-16 md:py-24">
       <div class="mx-auto max-w-3xl px-5 md:px-8">
         <div class="mb-10 text-center">
-          <span class="label gs-reveal mb-4 inline-block">Información de pago</span>
-          <h2 class="gs-reveal">Cómo funciona</h2>
+          <span class="label mb-4 inline-block">Información de pago</span>
+          <h2>Cómo funciona</h2>
         </div>
-        <div class="gs-reveal grid gap-4 sm:grid-cols-2">
+        <div class="grid gap-4 sm:grid-cols-2">
           <div class="rounded-2xl bg-white/60 p-6 ring-1 ring-brown/5">
             <h3 class="mb-2 font-display text-lg font-light tracking-tight">Métodos de pago</h3>
             <p class="text-sm text-brown-light">Efectivo o Bizum. Se paga el mismo día de la sesión.</p>
           </div>
           <div class="rounded-2xl bg-white/60 p-6 ring-1 ring-brown/5">
             <h3 class="mb-2 font-display text-lg font-light tracking-tight">Bonos</h3>
-            <p class="text-sm text-brown-light">Se abonan al inicio de la primera sesión del bono. No caducan.</p>
+            <p class="text-sm text-brown-light">Se abonan al inicio de la primera sesión del bono. {cfg.bonosNoCaducan ? 'No caducan.' : ''}</p>
           </div>
           <div class="rounded-2xl bg-white/60 p-6 ring-1 ring-brown/5">
             <h3 class="mb-2 font-display text-lg font-light tracking-tight">Desplazamiento</h3>

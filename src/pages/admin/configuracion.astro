@@ -1,0 +1,169 @@
+---
+export const prerender = false;
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { getConfig, getContact } from '../../lib/config';
+
+const cfg = await getConfig();
+const contact = getContact();
+---
+
+<AdminLayout title="Mensajes y datos" activeSection="configuracion">
+  <div class="md:ml-56">
+
+    <div class="mb-8">
+      <p class="label mb-1">Configuración</p>
+      <h1 class="font-display text-3xl font-light text-brown md:text-4xl">Mensajes y datos</h1>
+      <p class="mt-2 text-sm text-brown-light">
+        Plantillas para WhatsApp y datos de contacto que se muestran en la web.
+      </p>
+    </div>
+
+    <!-- ── Datos de contacto (solo lectura) ── -->
+    <section class="mb-10 rounded-2xl border border-brown/10 bg-white p-6">
+      <h2 class="mb-4 font-display text-xl font-light text-brown">Datos de contacto</h2>
+      <p class="mb-5 text-sm text-brown-light">
+        Estos datos cambian raramente y se guardan como variables de entorno en Netlify.
+        Pídele a tu desarrollador que los actualice en <code class="rounded bg-cream px-1.5 py-0.5 text-xs">Netlify → Site → Environment variables</code>.
+      </p>
+      <div class="grid gap-4 sm:grid-cols-2">
+        {[
+          { label: 'Teléfono',                value: contact.phoneDisplay,                envName: 'PUBLIC_PHONE_DISPLAY' },
+          { label: 'Teléfono (formato wa.me)', value: contact.phone,                       envName: 'PUBLIC_PHONE' },
+          { label: 'Email',                   value: contact.email,                       envName: 'PUBLIC_EMAIL' },
+          { label: 'Instagram',               value: `@${contact.instagram}`,             envName: 'PUBLIC_INSTAGRAM' },
+          { label: 'Localidad',               value: contact.address.addressLocality,     envName: 'PUBLIC_ADDRESS_LOCALITY' },
+          { label: 'Código postal',           value: contact.address.postalCode || '',    envName: 'PUBLIC_POSTAL_CODE' },
+        ].map((f) => (
+          <div class="rounded-xl bg-cream/40 px-4 py-3">
+            <p class="text-[10px] font-medium uppercase tracking-widest text-brown-light/70">{f.label}</p>
+            <p class="font-display text-base text-brown mt-0.5 break-words">{f.value || <span class="italic text-brown-light/50">(no configurado)</span>}</p>
+            <p class="mt-1 text-[10px] font-mono text-brown-light/60">{f.envName}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- ── Plantillas de mensajes ── -->
+    <section class="rounded-2xl border border-brown/10 bg-white p-6">
+      <div class="mb-5 flex items-center justify-between">
+        <h2 class="font-display text-xl font-light text-brown">Plantillas de WhatsApp</h2>
+        <button id="add-template-btn" class="rounded-full bg-terracota-light px-4 py-2 text-xs font-medium text-terracota transition-colors hover:bg-terracota hover:text-cream">
+          + Añadir plantilla
+        </button>
+      </div>
+
+      <p class="mb-5 rounded-xl bg-beige/50 px-4 py-3 text-xs leading-relaxed text-brown-light">
+        Variables disponibles dentro del texto: <code class="rounded bg-white/60 px-1.5 py-0.5">{'{{nombre}}'}</code> ·
+        <code class="rounded bg-white/60 px-1.5 py-0.5">{'{{fecha}}'}</code> ·
+        <code class="rounded bg-white/60 px-1.5 py-0.5">{'{{hora}}'}</code> ·
+        <code class="rounded bg-white/60 px-1.5 py-0.5">{'{{servicio}}'}</code> ·
+        <code class="rounded bg-white/60 px-1.5 py-0.5">{'{{direccion}}'}</code>
+        — se rellenan automáticamente al copiar el mensaje desde una reserva.
+      </p>
+
+      <form id="templates-form" class="space-y-4">
+        <div id="templates-list" class="space-y-4">
+          {cfg.templates.map((t, i) => (
+            <div class="template-card rounded-xl border border-brown/10 bg-cream/40 p-4" data-id={t.id}>
+              <div class="mb-3 grid gap-3 sm:grid-cols-[1fr_auto]">
+                <div>
+                  <label class="label mb-1.5 block">Nombre</label>
+                  <input type="text" name={`name-${i}`} value={t.name}
+                    class="tpl-name w-full rounded-xl border border-brown/15 bg-white px-3 py-2 text-sm text-brown outline-none focus:border-terracota/50" />
+                </div>
+                <div class="flex items-end gap-2">
+                  <input type="text" name={`id-${i}`} value={t.id} readonly
+                    class="rounded-xl bg-brown/5 px-3 py-2 text-xs text-brown-light font-mono w-28" />
+                  <button type="button" class="remove-tpl rounded-xl border border-brown/10 px-3 py-2 text-xs text-brown-light hover:bg-terracota-light/30 hover:text-terracota transition-colors">
+                    Borrar
+                  </button>
+                </div>
+              </div>
+              <label class="label mb-1.5 block">Texto del mensaje</label>
+              <textarea name={`body-${i}`} rows="3"
+                class="tpl-body w-full rounded-xl border border-brown/15 bg-white px-3 py-2 text-sm text-brown outline-none focus:border-terracota/50 resize-none">{t.body}</textarea>
+            </div>
+          ))}
+        </div>
+
+        <div class="flex items-center gap-4 pt-2">
+          <button type="submit" class="rounded-full bg-terracota px-6 py-3 text-sm font-medium uppercase tracking-widest text-cream transition-colors hover:bg-terracota-dark">
+            Guardar plantillas
+          </button>
+          <p id="save-status" class="text-sm text-brown-light hidden"></p>
+        </div>
+      </form>
+    </section>
+
+  </div>
+</AdminLayout>
+
+<script>
+  function setupRemove(card: Element) {
+    card.querySelector('.remove-tpl')?.addEventListener('click', () => {
+      if (confirm('¿Borrar esta plantilla?')) card.remove();
+    });
+  }
+  document.querySelectorAll('.template-card').forEach(setupRemove);
+
+  document.getElementById('add-template-btn')?.addEventListener('click', () => {
+    const list = document.getElementById('templates-list')!;
+    const idx = list.children.length;
+    const newId = `nueva-${Date.now()}`;
+    const card = document.createElement('div');
+    card.className = 'template-card rounded-xl border border-brown/10 bg-cream/40 p-4';
+    card.dataset.id = newId;
+    card.innerHTML = `
+      <div class="mb-3 grid gap-3 sm:grid-cols-[1fr_auto]">
+        <div>
+          <label class="label mb-1.5 block">Nombre</label>
+          <input type="text" name="name-${idx}" value="Nueva plantilla"
+            class="tpl-name w-full rounded-xl border border-brown/15 bg-white px-3 py-2 text-sm text-brown outline-none focus:border-terracota/50" />
+        </div>
+        <div class="flex items-end gap-2">
+          <input type="text" name="id-${idx}" value="${newId}" readonly
+            class="rounded-xl bg-brown/5 px-3 py-2 text-xs text-brown-light font-mono w-28" />
+          <button type="button" class="remove-tpl rounded-xl border border-brown/10 px-3 py-2 text-xs text-brown-light hover:bg-terracota-light/30 hover:text-terracota transition-colors">Borrar</button>
+        </div>
+      </div>
+      <label class="label mb-1.5 block">Texto del mensaje</label>
+      <textarea name="body-${idx}" rows="3" class="tpl-body w-full rounded-xl border border-brown/15 bg-white px-3 py-2 text-sm text-brown outline-none focus:border-terracota/50 resize-none">Hola {{nombre}}, …</textarea>
+    `;
+    list.appendChild(card);
+    setupRemove(card);
+  });
+
+  document.getElementById('templates-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const templates: { id: string; name: string; body: string }[] = [];
+    document.querySelectorAll<HTMLElement>('.template-card').forEach((card) => {
+      const id = card.dataset.id!;
+      const name = (card.querySelector('.tpl-name') as HTMLInputElement).value.trim();
+      const body = (card.querySelector('.tpl-body') as HTMLTextAreaElement).value.trim();
+      if (id && name && body) templates.push({ id, name, body });
+    });
+
+    const status = document.getElementById('save-status')!;
+    status.classList.remove('hidden');
+    status.textContent = 'Guardando…';
+
+    try {
+      const res = await fetch('/api/admin/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ templates }),
+      });
+      if (res.ok) {
+        status.textContent = '✓ Plantillas guardadas';
+        status.classList.add('text-sage');
+        setTimeout(() => location.reload(), 800);
+      } else {
+        status.textContent = 'Error al guardar';
+        status.classList.add('text-terracota');
+      }
+    } catch {
+      status.textContent = 'Error de conexión';
+      status.classList.add('text-terracota');
+    }
+  });
+</script>

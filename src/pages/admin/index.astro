@@ -1,0 +1,181 @@
+---
+export const prerender = false;
+import '../../styles/global.css';
+import { verifySessionToken } from '../../lib/auth';
+
+// Si ya está logueada, redirigir al dashboard
+const token = Astro.cookies.get('mcf_admin')?.value;
+if (token && verifySessionToken(token)) {
+  return Astro.redirect('/admin/dashboard');
+}
+
+const expired = Astro.url.searchParams.get('expired') === '1';
+const error = Astro.url.searchParams.get('error') === '1';
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Acceso · Panel MCF</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="bg-cream min-h-[100dvh] flex items-center justify-center px-5">
+
+    <div class="w-full max-w-sm">
+
+      <!-- Logo -->
+      <div class="mb-10 text-center">
+        <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-terracota text-cream font-display text-2xl font-semibold shadow-[0_8px_24px_rgba(193,105,74,0.25)]">
+          MF
+        </div>
+        <p class="font-display text-2xl font-light text-brown">Panel de administración</p>
+        <p class="mt-1 text-sm text-brown-light">Mari Carmen Figueras</p>
+      </div>
+
+      {expired && (
+        <div class="mb-6 rounded-xl bg-beige border border-gold/30 px-4 py-3 text-sm text-brown-light text-center">
+          La sesión ha expirado. Vuelve a introducir tu PIN.
+        </div>
+      )}
+
+      {error && (
+        <div id="error-banner" class="mb-6 rounded-xl bg-terracota-light border border-terracota/30 px-4 py-3 text-sm text-terracota text-center">
+          PIN incorrecto. Inténtalo de nuevo.
+        </div>
+      )}
+
+      <!-- PIN form -->
+      <div class="rounded-2xl border border-brown/10 bg-white p-8 shadow-[0_8px_40px_rgba(92,56,37,0.06)]">
+        <p class="label mb-6 text-center">Introduce tu PIN</p>
+
+        <div id="pin-display" class="mb-8 flex justify-center gap-3">
+          {[0,1,2,3,4,5].map((i) => (
+            <div class="pin-dot h-4 w-4 rounded-full border-2 border-brown/20 bg-transparent transition-all duration-200" data-index={i}></div>
+          ))}
+        </div>
+
+        <!-- Teclado numérico -->
+        <div class="grid grid-cols-3 gap-3">
+          {[1,2,3,4,5,6,7,8,9].map((n) => (
+            <button
+              class="num-btn rounded-xl border border-brown/10 bg-cream py-4 font-display text-xl font-light text-brown transition-all duration-200 hover:bg-terracota-light hover:border-terracota/30 active:scale-95"
+              data-num={n}
+            >
+              {n}
+            </button>
+          ))}
+          <div></div>
+          <button
+            class="num-btn rounded-xl border border-brown/10 bg-cream py-4 font-display text-xl font-light text-brown transition-all duration-200 hover:bg-terracota-light hover:border-terracota/30 active:scale-95"
+            data-num="0"
+          >
+            0
+          </button>
+          <button
+            id="backspace-btn"
+            class="flex items-center justify-center rounded-xl border border-brown/10 bg-cream py-4 text-brown-light transition-all duration-200 hover:bg-terracota-light hover:border-terracota/30 active:scale-95"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
+          </button>
+        </div>
+
+        <div id="loading-state" class="mt-6 hidden justify-center">
+          <div class="h-6 w-6 animate-spin rounded-full border-2 border-terracota border-t-transparent"></div>
+        </div>
+      </div>
+
+      <p class="mt-6 text-center text-xs text-brown-light/50">
+        Acceso exclusivo para Mari Carmen
+      </p>
+    </div>
+
+    <script>
+      let pin = '';
+      const MAX = 6;
+
+      function updateDots() {
+        document.querySelectorAll('.pin-dot').forEach((dot, i) => {
+          const el = dot as HTMLElement;
+          if (i < pin.length) {
+            el.classList.remove('border-brown/20', 'bg-transparent');
+            el.classList.add('border-terracota', 'bg-terracota');
+          } else {
+            el.classList.add('border-brown/20', 'bg-transparent');
+            el.classList.remove('border-terracota', 'bg-terracota');
+          }
+        });
+      }
+
+      async function submitPin() {
+        document.getElementById('loading-state')?.classList.remove('hidden');
+        document.getElementById('loading-state')?.classList.add('flex');
+
+        try {
+          const res = await fetch('/api/admin/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pin }),
+          });
+
+          if (res.ok) {
+            window.location.href = '/admin/dashboard';
+          } else {
+            pin = '';
+            updateDots();
+            document.getElementById('loading-state')?.classList.add('hidden');
+            document.getElementById('loading-state')?.classList.remove('flex');
+            // Shake animation
+            const display = document.getElementById('pin-display')!;
+            display.classList.add('animate-shake');
+            setTimeout(() => display.classList.remove('animate-shake'), 500);
+          }
+        } catch {
+          pin = '';
+          updateDots();
+          document.getElementById('loading-state')?.classList.add('hidden');
+          document.getElementById('loading-state')?.classList.remove('flex');
+        }
+      }
+
+      document.querySelectorAll<HTMLButtonElement>('.num-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (pin.length >= MAX) return;
+          pin += btn.dataset.num!;
+          updateDots();
+          if (pin.length === MAX) submitPin();
+        });
+      });
+
+      document.getElementById('backspace-btn')?.addEventListener('click', () => {
+        pin = pin.slice(0, -1);
+        updateDots();
+      });
+
+      // Teclado físico
+      document.addEventListener('keydown', (e) => {
+        if (/^[0-9]$/.test(e.key) && pin.length < MAX) {
+          pin += e.key;
+          updateDots();
+          if (pin.length === MAX) submitPin();
+        } else if (e.key === 'Backspace') {
+          pin = pin.slice(0, -1);
+          updateDots();
+        }
+      });
+    </script>
+
+    <style>
+      @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        20% { transform: translateX(-8px); }
+        40% { transform: translateX(8px); }
+        60% { transform: translateX(-6px); }
+        80% { transform: translateX(6px); }
+      }
+      .animate-shake { animation: shake 0.4s ease; }
+    </style>
+  </body>
+</html>

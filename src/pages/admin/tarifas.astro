@@ -1,0 +1,136 @@
+---
+export const prerender = false;
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { getConfig } from '../../lib/config';
+
+const cfg = await getConfig();
+
+const services = [
+  { key: 'maderoterapia', name: 'Maderoterapia',     accent: 'bg-terracota-light/50' },
+  { key: 'relajante',     name: 'Masaje Relajante',  accent: 'bg-sage-light/50' },
+  { key: 'deportivo',     name: 'Masaje Deportivo',  accent: 'bg-beige/60' },
+] as const;
+---
+
+<AdminLayout title="Tarifas" activeSection="tarifas">
+  <div class="md:ml-56">
+
+    <div class="mb-8">
+      <p class="label mb-1">Configuración de negocio</p>
+      <h1 class="font-display text-3xl font-light text-brown md:text-4xl">Tarifas y packs</h1>
+      <p class="mt-2 text-sm text-brown-light">
+        Edita los precios desde aquí. Los cambios se reflejan al momento en <a class="text-terracota underline-offset-2 hover:underline" href="/tarifas" target="_blank">/tarifas</a> y en las páginas de cada servicio.
+      </p>
+    </div>
+
+    <form id="pricing-form" class="space-y-6">
+      {services.map((s) => {
+        const p = cfg.pricing[s.key];
+        return (
+          <div class={`rounded-2xl border border-brown/10 ${s.accent} p-6`} data-service={s.key}>
+            <h2 class="mb-5 font-display text-xl font-light text-brown">{s.name}</h2>
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <label class="block">
+                <span class="label mb-1.5 block">Primera sesión (€)</span>
+                <input type="number" min="0" step="1" name={`${s.key}-firstSession`} value={p.firstSession}
+                  class="w-full rounded-xl border border-brown/15 bg-white px-4 py-2.5 text-brown outline-none focus:border-terracota/50 focus:ring-2 focus:ring-terracota/10" />
+              </label>
+              <label class="block">
+                <span class="label mb-1.5 block">Sesión suelta (€)</span>
+                <input type="number" min="0" step="1" name={`${s.key}-single`} value={p.single}
+                  class="w-full rounded-xl border border-brown/15 bg-white px-4 py-2.5 text-brown outline-none focus:border-terracota/50 focus:ring-2 focus:ring-terracota/10" />
+              </label>
+              <label class="block">
+                <span class="label mb-1.5 block">Bono 4 sesiones (€)</span>
+                <input type="number" min="0" step="1" name={`${s.key}-bono4`} value={p.bono4}
+                  class="w-full rounded-xl border border-brown/15 bg-white px-4 py-2.5 text-brown outline-none focus:border-terracota/50 focus:ring-2 focus:ring-terracota/10" />
+              </label>
+              <label class="block">
+                <span class="label mb-1.5 block">Bono 8 sesiones (€)</span>
+                <input type="number" min="0" step="1" name={`${s.key}-bono8`} value={p.bono8}
+                  class="w-full rounded-xl border border-brown/15 bg-white px-4 py-2.5 text-brown outline-none focus:border-terracota/50 focus:ring-2 focus:ring-terracota/10" />
+              </label>
+            </div>
+            <p class="mt-3 text-xs text-brown-light">
+              Por sesión equivalente — Bono 4: <span class="bono4-per font-medium text-brown">{(p.bono4 / 4).toFixed(2).replace('.', ',')} €</span> · Bono 8: <span class="bono8-per font-medium text-brown">{(p.bono8 / 8).toFixed(2).replace('.', ',')} €</span>
+            </p>
+          </div>
+        );
+      })}
+
+      <!-- Política de bonos -->
+      <div class="rounded-2xl border border-brown/10 bg-white p-6">
+        <label class="flex items-center gap-3">
+          <input type="checkbox" id="bonosNoCaducan" checked={cfg.bonosNoCaducan}
+            class="h-5 w-5 rounded border-brown/20 text-terracota focus:ring-terracota/30" />
+          <span class="text-sm text-brown">Los bonos <strong>no caducan</strong> — se muestra como ventaja en /tarifas.</span>
+        </label>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <button type="submit" class="rounded-full bg-terracota px-6 py-3 text-sm font-medium uppercase tracking-widest text-cream transition-colors hover:bg-terracota-dark">
+          Guardar tarifas
+        </button>
+        <p id="save-status" class="text-sm text-brown-light hidden"></p>
+      </div>
+    </form>
+
+  </div>
+</AdminLayout>
+
+<script>
+  // Recalcula €/sesión al cambiar bonos
+  function refreshPerSession() {
+    document.querySelectorAll<HTMLElement>('[data-service]').forEach((card) => {
+      const key = card.dataset.service!;
+      const bono4 = Number((card.querySelector(`[name="${key}-bono4"]`) as HTMLInputElement).value) || 0;
+      const bono8 = Number((card.querySelector(`[name="${key}-bono8"]`) as HTMLInputElement).value) || 0;
+      const b4El = card.querySelector('.bono4-per');
+      const b8El = card.querySelector('.bono8-per');
+      if (b4El) b4El.textContent = `${(bono4 / 4).toFixed(2).replace('.', ',')} €`;
+      if (b8El) b8El.textContent = `${(bono8 / 8).toFixed(2).replace('.', ',')} €`;
+    });
+  }
+  document.querySelectorAll('input[type="number"]').forEach((inp) =>
+    inp.addEventListener('input', refreshPerSession)
+  );
+
+  // Guardar
+  document.getElementById('pricing-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const services = ['maderoterapia', 'relajante', 'deportivo'] as const;
+    const pricing: Record<string, any> = {};
+    for (const s of services) {
+      pricing[s] = {
+        firstSession: Number((document.querySelector(`[name="${s}-firstSession"]`) as HTMLInputElement).value) || 0,
+        single:       Number((document.querySelector(`[name="${s}-single"]`) as HTMLInputElement).value) || 0,
+        bono4:        Number((document.querySelector(`[name="${s}-bono4"]`) as HTMLInputElement).value) || 0,
+        bono8:        Number((document.querySelector(`[name="${s}-bono8"]`) as HTMLInputElement).value) || 0,
+      };
+    }
+    const bonosNoCaducan = (document.getElementById('bonosNoCaducan') as HTMLInputElement).checked;
+
+    const status = document.getElementById('save-status')!;
+    status.classList.remove('hidden');
+    status.textContent = 'Guardando…';
+
+    try {
+      const res = await fetch('/api/admin/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pricing, bonosNoCaducan }),
+      });
+      if (res.ok) {
+        status.textContent = '✓ Tarifas actualizadas';
+        status.classList.add('text-sage');
+        setTimeout(() => status.classList.add('hidden'), 2500);
+      } else {
+        status.textContent = 'Error al guardar';
+        status.classList.add('text-terracota');
+      }
+    } catch {
+      status.textContent = 'Error de conexión';
+      status.classList.add('text-terracota');
+    }
+  });
+</script>

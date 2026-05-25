@@ -1,0 +1,170 @@
+---
+import '../styles/global.css';
+
+type Section =
+  | 'dashboard'
+  | 'disponibilidad'
+  | 'reservas'
+  | 'logistica'
+  | 'clientas'
+  | 'tarifas'
+  | 'configuracion';
+
+interface Props {
+  title: string;
+  activeSection?: Section;
+}
+
+const { title, activeSection } = Astro.props;
+
+// Navegación principal (visible en mobile bottom-nav + desktop sidebar)
+const navPrimary = [
+  { id: 'dashboard',      href: '/admin/dashboard',      label: 'Inicio',       icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>` },
+  { id: 'disponibilidad', href: '/admin/disponibilidad', label: 'Agenda',       icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>` },
+  { id: 'reservas',       href: '/admin/reservas',       label: 'Reservas',     icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>` },
+  { id: 'logistica',      href: '/admin/logistica',      label: 'Plan',         icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>` },
+];
+
+// Secciones secundarias (solo desktop sidebar — mobile usa más + en otro sitio)
+const navSecondary = [
+  { id: 'clientas',      href: '/admin/clientas',      label: 'Clientas',      icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>` },
+  { id: 'tarifas',       href: '/admin/tarifas',       label: 'Tarifas',       icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>` },
+  { id: 'configuracion', href: '/admin/configuracion', label: 'Mensajes',      icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>` },
+];
+
+const nav = [...navPrimary, ...navSecondary];
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title} · Panel MCF</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="bg-cream min-h-[100dvh]">
+
+    <!-- Header admin -->
+    <header class="fixed top-0 left-0 right-0 z-30 border-b border-brown/8 bg-white/90 backdrop-blur-md">
+      <div class="mx-auto flex max-w-5xl items-center justify-between px-5 py-3">
+        <div class="flex items-center gap-3">
+          <span class="flex h-9 w-9 items-center justify-center rounded-full bg-terracota text-cream font-display text-base font-semibold">MF</span>
+          <div>
+            <p class="text-xs font-medium uppercase tracking-widest text-brown-light">Panel Admin</p>
+            <p class="font-display text-base font-light text-brown leading-none">Mari Carmen Figueras</p>
+          </div>
+        </div>
+        <form method="POST" action="/api/admin/logout" id="logout-form">
+          <button type="submit" class="flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium uppercase tracking-wider text-brown-light transition-colors hover:bg-terracota-light/50 hover:text-brown">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            Salir
+          </button>
+        </form>
+      </div>
+    </header>
+
+    <!-- Main content -->
+    <main class="mx-auto max-w-5xl px-5 pt-24 pb-32 md:pb-12">
+      <slot />
+    </main>
+
+    <!-- Bottom nav (mobile) — 4 secciones principales + "más" -->
+    <nav class="fixed bottom-0 left-0 right-0 z-30 border-t border-brown/8 bg-white/95 backdrop-blur-md md:hidden">
+      <div class="grid grid-cols-5">
+        {navPrimary.map((item) => (
+          <a
+            href={item.href}
+            class={`flex flex-col items-center gap-1 py-3 text-[10px] font-medium uppercase tracking-wider transition-colors ${
+              activeSection === item.id ? 'text-terracota' : 'text-brown-light hover:text-brown'
+            }`}
+          >
+            <span set:html={item.icon} />
+            {item.label}
+          </a>
+        ))}
+        <button
+          id="more-toggle"
+          class={`flex flex-col items-center gap-1 py-3 text-[10px] font-medium uppercase tracking-wider transition-colors ${
+            ['clientas', 'tarifas', 'configuracion'].includes(activeSection || '') ? 'text-terracota' : 'text-brown-light hover:text-brown'
+          }`}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
+          Más
+        </button>
+      </div>
+      <!-- Pop-over de "Más" -->
+      <div id="more-sheet" class="hidden absolute bottom-full left-0 right-0 border-t border-brown/8 bg-white">
+        {navSecondary.map((item) => (
+          <a
+            href={item.href}
+            class={`flex items-center gap-3 px-5 py-3 text-sm font-medium border-b border-brown/5 ${
+              activeSection === item.id ? 'text-terracota bg-terracota-light/30' : 'text-brown-light'
+            }`}
+          >
+            <span set:html={item.icon} />
+            {item.label}
+          </a>
+        ))}
+      </div>
+    </nav>
+
+    <!-- Side nav (desktop) — overlay izquierdo -->
+    <aside class="fixed left-0 top-[61px] bottom-0 hidden w-56 border-r border-brown/8 bg-white/50 px-3 py-6 md:block overflow-y-auto">
+      <nav class="space-y-1">
+        {navPrimary.map((item) => (
+          <a
+            href={item.href}
+            class={`flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium transition-all ${
+              activeSection === item.id
+                ? 'bg-terracota-light/60 text-terracota'
+                : 'text-brown-light hover:bg-terracota-light/30 hover:text-brown'
+            }`}
+          >
+            <span set:html={item.icon} />
+            {item.label}
+          </a>
+        ))}
+        <div class="my-3 mx-3 h-px bg-brown/5"></div>
+        <p class="px-4 pb-1 text-[10px] font-medium uppercase tracking-widest text-brown-light/60">Negocio</p>
+        {navSecondary.map((item) => (
+          <a
+            href={item.href}
+            class={`flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium transition-all ${
+              activeSection === item.id
+                ? 'bg-terracota-light/60 text-terracota'
+                : 'text-brown-light hover:bg-terracota-light/30 hover:text-brown'
+            }`}
+          >
+            <span set:html={item.icon} />
+            {item.label}
+          </a>
+        ))}
+      </nav>
+    </aside>
+
+    <script>
+      // Logout via fetch para no recargar la página
+      document.getElementById('logout-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await fetch('/api/admin/logout', { method: 'POST' });
+        window.location.href = '/admin';
+      });
+
+      // Mobile "Más" pop-over
+      const moreBtn = document.getElementById('more-toggle');
+      const moreSheet = document.getElementById('more-sheet');
+      moreBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        moreSheet?.classList.toggle('hidden');
+      });
+      document.addEventListener('click', (e) => {
+        if (!moreSheet) return;
+        if (!moreSheet.contains(e.target as Node) && e.target !== moreBtn) {
+          moreSheet.classList.add('hidden');
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,191 @@
+---
+export const prerender = false;
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { getClientes } from '../../lib/blobs';
+import { SERVICE_LABELS } from '../../types';
+
+const clientes = await getClientes();
+
+function formatDate(d: string) {
+  return new Date(d + 'T12:00:00').toLocaleDateString('es-ES', {
+    day: 'numeric', month: 'short', year: 'numeric'
+  });
+}
+
+const totalClientas = clientes.length;
+const conMas3 = clientes.filter((c) => c.confirmedBookings >= 3).length;
+---
+
+<AdminLayout title="Clientas" activeSection="clientas">
+  <div class="md:ml-56">
+
+    <div class="mb-8 flex items-start justify-between gap-4 flex-wrap">
+      <div>
+        <p class="label mb-1">Mini-CRM</p>
+        <h1 class="font-display text-3xl font-light text-brown md:text-4xl">Clientas</h1>
+        <p class="mt-2 text-sm text-brown-light">{totalClientas} fichas — {conMas3} con 3 o más sesiones confirmadas.</p>
+      </div>
+      <input id="search" type="search" placeholder="Buscar por nombre o teléfono…"
+        class="w-full sm:w-64 rounded-xl border border-brown/15 bg-white px-4 py-2.5 text-sm text-brown outline-none focus:border-terracota/50 focus:ring-2 focus:ring-terracota/10" />
+    </div>
+
+    {clientes.length === 0 ? (
+      <div class="rounded-2xl border border-brown/8 bg-white p-12 text-center">
+        <p class="font-display text-2xl font-light text-brown-light">Aún no hay clientas registradas</p>
+        <p class="mt-2 text-sm text-brown-light">Cuando se confirmen las primeras reservas, las verás aquí.</p>
+      </div>
+    ) : (
+      <div id="clientas-list" class="space-y-3">
+        {clientes.map((c) => (
+          <article
+            class="cliente-card rounded-2xl border border-brown/8 bg-white p-5"
+            data-name={c.displayName.toLowerCase()}
+            data-phone={c.phone}
+          >
+            <div class="flex items-start gap-4 flex-wrap md:flex-nowrap">
+              <!-- Avatar -->
+              <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-terracota-light text-terracota font-display text-lg font-medium">
+                {c.displayName.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()}
+              </div>
+
+              <!-- Info -->
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-3 flex-wrap mb-1.5">
+                  <p class="font-medium text-brown text-lg">{c.displayName}</p>
+                  {c.confirmedBookings >= 3 && (
+                    <span class="rounded-full bg-sage-light px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-widest text-sage">Fiel</span>
+                  )}
+                  {c.notes.tags.map((t) => (
+                    <span class="rounded-full bg-beige px-2.5 py-0.5 text-[10px] font-medium text-brown">{t}</span>
+                  ))}
+                </div>
+                <div class="grid grid-cols-2 gap-x-6 gap-y-1 text-xs text-brown-light md:grid-cols-4">
+                  <div>
+                    <span class="block text-[10px] uppercase tracking-widest text-brown-light/60">Teléfono</span>
+                    <a href={`tel:+34${c.phone}`} class="text-terracota hover:underline">+34 {c.phone}</a>
+                  </div>
+                  <div>
+                    <span class="block text-[10px] uppercase tracking-widest text-brown-light/60">Sesiones</span>
+                    <span class="text-brown font-medium">{c.confirmedBookings} confirmadas</span>
+                  </div>
+                  <div>
+                    <span class="block text-[10px] uppercase tracking-widest text-brown-light/60">Última</span>
+                    <span class="text-brown">{c.lastBooking ? formatDate(c.lastBooking.date) : '—'}</span>
+                  </div>
+                  <div>
+                    <span class="block text-[10px] uppercase tracking-widest text-brown-light/60">Servicios</span>
+                    <span class="text-brown">{c.servicesUsed.map((s) => SERVICE_LABELS[s]).join(', ')}</span>
+                  </div>
+                </div>
+                {c.notes.privateNotes && (
+                  <p class="mt-3 rounded-xl bg-beige/50 px-3 py-2 text-xs text-brown italic">
+                    <span class="font-medium not-italic">Nota:</span> {c.notes.privateNotes}
+                  </p>
+                )}
+              </div>
+
+              <!-- Acciones -->
+              <div class="flex flex-col gap-2 flex-shrink-0">
+                <button class="edit-btn rounded-xl bg-terracota-light px-4 py-2 text-xs font-medium text-terracota transition-colors hover:bg-terracota hover:text-cream" data-phone={c.phone}>
+                  Editar ficha
+                </button>
+                <a href={`https://wa.me/34${c.phone}`} target="_blank"
+                  class="rounded-xl border border-brown/10 px-4 py-2 text-xs font-medium text-center text-brown-light transition-colors hover:bg-sage-light hover:text-sage">
+                  WhatsApp
+                </a>
+              </div>
+            </div>
+
+            <!-- Editor (oculto por defecto) -->
+            <div class="edit-section mt-4 hidden border-t border-brown/8 pt-4 space-y-3">
+              <label class="block">
+                <span class="label mb-1.5 block">Nombre mostrado</span>
+                <input type="text" class="edit-name w-full rounded-xl border border-brown/15 bg-cream px-3 py-2 text-sm text-brown outline-none focus:border-terracota/50" value={c.displayName} />
+              </label>
+              <label class="block">
+                <span class="label mb-1.5 block">Etiquetas (separadas por coma)</span>
+                <input type="text" class="edit-tags w-full rounded-xl border border-brown/15 bg-cream px-3 py-2 text-sm text-brown outline-none focus:border-terracota/50" value={c.notes.tags.join(', ')} placeholder="Ej: lumbar, embarazada, runner" />
+              </label>
+              <label class="block">
+                <span class="label mb-1.5 block">Nota privada</span>
+                <textarea class="edit-notes w-full rounded-xl border border-brown/15 bg-cream px-3 py-2 text-sm text-brown outline-none focus:border-terracota/50 resize-none" rows="3" placeholder="Ej: prefiere aceite sin perfume, lumbalgia crónica…">{c.notes.privateNotes}</textarea>
+              </label>
+              <div class="flex gap-2">
+                <button class="save-edit rounded-full bg-terracota px-5 py-2 text-xs font-medium uppercase tracking-widest text-cream transition-colors hover:bg-terracota-dark" data-phone={c.phone}>
+                  Guardar
+                </button>
+                <button class="cancel-edit rounded-full border border-brown/10 px-5 py-2 text-xs font-medium text-brown-light transition-colors hover:bg-beige">
+                  Cancelar
+                </button>
+              </div>
+            </div>
+
+            <!-- Historial colapsable -->
+            <details class="mt-3 group">
+              <summary class="cursor-pointer text-xs text-brown-light hover:text-brown transition-colors">
+                Ver historial completo ({c.totalBookings} {c.totalBookings === 1 ? 'reserva' : 'reservas'})
+              </summary>
+              <div class="mt-3 space-y-2">
+                {/* No tenemos el historial completo en el agregado, solo last/first; la página individual lo cargaría */}
+                <p class="text-xs text-brown-light italic">
+                  Primera: {c.firstBooking ? formatDate(c.firstBooking.date) : '—'} · Última: {c.lastBooking ? formatDate(c.lastBooking.date) : '—'} · Total: {c.totalBookings} · Confirmadas: {c.confirmedBookings} · Canceladas: {c.cancelledBookings}
+                </p>
+              </div>
+            </details>
+          </article>
+        ))}
+      </div>
+    )}
+  </div>
+</AdminLayout>
+
+<script>
+  // Búsqueda en cliente
+  const search = document.getElementById('search') as HTMLInputElement | null;
+  search?.addEventListener('input', () => {
+    const q = search.value.trim().toLowerCase();
+    document.querySelectorAll<HTMLElement>('.cliente-card').forEach((card) => {
+      const name = card.dataset.name || '';
+      const phone = card.dataset.phone || '';
+      const match = !q || name.includes(q) || phone.includes(q);
+      card.style.display = match ? '' : 'none';
+    });
+  });
+
+  // Toggle editor
+  document.querySelectorAll<HTMLButtonElement>('.edit-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const card = btn.closest('.cliente-card')!;
+      card.querySelector('.edit-section')?.classList.toggle('hidden');
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('.cancel-edit').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      btn.closest('.edit-section')?.classList.add('hidden');
+    });
+  });
+
+  // Guardar
+  document.querySelectorAll<HTMLButtonElement>('.save-edit').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const card = btn.closest('.cliente-card')!;
+      const phone = btn.dataset.phone!;
+      const displayName = (card.querySelector('.edit-name') as HTMLInputElement).value.trim();
+      const tags = (card.querySelector('.edit-tags') as HTMLInputElement).value
+        .split(',').map((t) => t.trim()).filter(Boolean);
+      const privateNotes = (card.querySelector('.edit-notes') as HTMLTextAreaElement).value.trim();
+
+      btn.disabled = true;
+      btn.textContent = 'Guardando…';
+      const res = await fetch('/api/admin/clientes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone, displayName, tags, privateNotes }),
+      });
+      btn.disabled = false;
+      btn.textContent = 'Guardar';
+      if (res.ok) location.reload();
+      else alert('Error al guardar');
+    });
+  });
+</script>

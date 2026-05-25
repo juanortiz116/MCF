@@ -1,0 +1,196 @@
+---
+export const prerender = false;
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { getBookingsForDate } from '../../lib/blobs';
+import { generateDaySchedule, calculateDaySummary } from '../../lib/schedule';
+import { SERVICE_LABELS } from '../../types';
+
+const today = new Date().toISOString().slice(0, 10);
+const dateParam = Astro.url.searchParams.get('date') || today;
+
+const bookings = await getBookingsForDate(dateParam);
+const schedule = generateDaySchedule(bookings);
+const summary = await calculateDaySummary(bookings);
+
+const dateLabel = new Date(dateParam + 'T12:00:00').toLocaleDateString('es-ES', {
+  weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+});
+---
+
+<AdminLayout title="Plan del día" activeSection="logistica">
+  <div class="md:ml-56">
+
+    <div class="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <div>
+        <p class="label mb-1">Logística inteligente</p>
+        <h1 class="font-display text-3xl font-light text-brown md:text-4xl">Plan del día</h1>
+      </div>
+
+      <!-- Selector de fecha -->
+      <form method="GET" class="flex items-center gap-3">
+        <input
+          type="date"
+          name="date"
+          value={dateParam}
+          class="rounded-xl border border-brown/15 bg-white px-4 py-2.5 text-sm text-brown outline-none focus:border-terracota/50 focus:ring-2 focus:ring-terracota/10"
+        />
+        <button type="submit" class="rounded-full bg-terracota px-5 py-2.5 text-sm font-medium text-cream transition-colors hover:bg-terracota-dark">
+          Ver
+        </button>
+        {dateParam !== today && (
+          <a href="/admin/logistica" class="label text-brown-light hover:text-brown transition-colors">Hoy</a>
+        )}
+      </form>
+    </div>
+
+    <!-- Fecha actual -->
+    <p class="subtitle mb-6 text-lg capitalize">{dateLabel}</p>
+
+    {bookings.length === 0 ? (
+      <div class="rounded-2xl border border-brown/8 bg-white p-12 text-center">
+        <svg class="mx-auto mb-4 text-brown-light/30" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+          <rect x="3" y="4" width="18" height="18" rx="2"/>
+          <path d="M16 2v4M8 2v4M3 10h18"/>
+        </svg>
+        <p class="font-display text-2xl font-light text-brown-light mb-2">Sin citas este día</p>
+        <p class="text-sm text-brown-light">No hay reservas confirmadas para esta fecha.</p>
+        <a href="/admin/disponibilidad" class="mt-4 inline-block label text-terracota hover:underline">Gestionar disponibilidad →</a>
+      </div>
+    ) : (
+      <>
+        <!-- Resumen del día -->
+        <div class="mb-8 grid grid-cols-2 gap-4 md:grid-cols-4">
+          <div class="rounded-2xl border border-brown/8 bg-white p-4 text-center">
+            <p class="font-display text-3xl font-light text-terracota">{summary.total}</p>
+            <p class="text-xs text-brown-light mt-1">Citas totales</p>
+          </div>
+          <div class="rounded-2xl border border-brown/8 bg-white p-4 text-center">
+            <p class="font-display text-3xl font-light text-sage">{summary.confirmed}</p>
+            <p class="text-xs text-brown-light mt-1">Confirmadas</p>
+          </div>
+          <div class="rounded-2xl border border-brown/8 bg-white p-4 text-center">
+            <p class="font-display text-2xl font-light text-brown">{summary.startTime || '—'}</p>
+            <p class="text-xs text-brown-light mt-1">Hora de salida</p>
+          </div>
+          <div class="rounded-2xl border border-brown/8 bg-white p-4 text-center">
+            <p class="font-display text-2xl font-light text-brown">{summary.estimatedRevenue} €</p>
+            <p class="text-xs text-brown-light mt-1">Ingresos estimados</p>
+          </div>
+        </div>
+
+        {summary.hasWarnings && (
+          <div class="mb-6 flex items-start gap-3 rounded-2xl border border-gold/30 bg-beige/50 p-4">
+            <svg class="mt-0.5 flex-shrink-0 text-gold" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <p class="text-sm text-brown">Hay tiempos de viaje ajustados. Revisa los avisos en el plan.</p>
+          </div>
+        )}
+
+        <!-- Timeline del día -->
+        <div class="rounded-2xl border border-brown/10 bg-white overflow-hidden">
+          <div class="border-b border-brown/8 px-6 py-4">
+            <h2 class="font-display text-xl font-light text-brown">Plan completo del día</h2>
+          </div>
+
+          <div class="divide-y divide-brown/8">
+            {schedule.map((entry, idx) => (
+              <div class={`px-6 py-5 ${entry.warning ? 'bg-beige/30' : ''}`}>
+
+                {entry.type === 'departure' && (
+                  <div class="flex items-center gap-4">
+                    <div class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-brown text-cream">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                        <path d="M3 12h18M3 12l6-6M3 12l6 6"/>
+                      </svg>
+                    </div>
+                    <div>
+                      <p class="font-display text-lg font-light text-brown">
+                        {entry.time} — Salida
+                      </p>
+                      <p class="text-sm text-brown-light">
+                        Desde {entry.from} → {entry.to}
+                        <span class="ml-2 rounded-full bg-cream px-2 py-0.5 text-xs">{entry.travelMinutes} min</span>
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {entry.type === 'appointment' && entry.booking && (
+                  <div class="flex items-start gap-4">
+                    <div class="flex h-10 w-10 flex-shrink-0 flex-col items-center justify-center rounded-full bg-terracota-light">
+                      <p class="font-display text-xs font-light text-terracota leading-tight">{entry.booking.time}</p>
+                    </div>
+                    <div class="flex-1">
+                      <div class="flex items-center gap-3 flex-wrap">
+                        <p class="font-medium text-brown">{entry.booking.clientName}</p>
+                        <span class="rounded-full bg-terracota-light px-2.5 py-0.5 text-xs text-terracota">
+                          {SERVICE_LABELS[entry.booking.service]}
+                        </span>
+                        <span class="text-xs text-brown-light">{entry.booking.duration} min</span>
+                      </div>
+                      <p class="mt-1 text-sm text-brown-light">
+                        {entry.booking.address}, {entry.booking.neighborhood}
+                      </p>
+                      <p class="mt-0.5 text-sm text-brown-light">
+                        📞 <a href={`tel:${entry.booking.clientPhone}`} class="hover:text-terracota transition-colors">{entry.booking.clientPhone}</a>
+                      </p>
+                      <div class="mt-2 flex items-center gap-2 text-xs text-brown-light">
+                        <span>{entry.time}</span>
+                        <span>→</span>
+                        <span>{entry.endTime}</span>
+                      </div>
+                    </div>
+                    <a
+                      href={`https://wa.me/${entry.booking.clientPhone.replace(/\D/g,'')}?text=Hola+${encodeURIComponent(entry.booking.clientName.split(' ')[0])},+soy+Mari+Carmen.+Te+confirmo+tu+cita+de+${encodeURIComponent(SERVICE_LABELS[entry.booking.service])}+el+${encodeURIComponent(dateParam)}+a+las+${entry.booking.time}.`}
+                      target="_blank"
+                      class="flex-shrink-0 rounded-xl bg-sage-light px-3 py-2 text-xs font-medium text-sage transition-colors hover:bg-sage hover:text-white"
+                    >
+                      WhatsApp
+                    </a>
+                  </div>
+                )}
+
+                {entry.type === 'travel' && (
+                  <div class={`flex items-center gap-4 ${entry.warning ? '' : 'opacity-60'}`}>
+                    <div class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border-2 border-dashed border-brown/20">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                        <polygon points="5 3 19 12 5 21 5 3"/>
+                      </svg>
+                    </div>
+                    <div>
+                      <p class="text-sm text-brown">
+                        {entry.time} — Viaje de {entry.from} a {entry.to}
+                        <span class="ml-2 rounded-full bg-cream px-2 py-0.5 text-xs text-brown-light">{entry.travelMinutes} min</span>
+                      </p>
+                      {entry.warning && (
+                        <p class="mt-1 text-xs text-gold">{entry.warning}</p>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {entry.type === 'done' && (
+                  <div class="flex items-center gap-4">
+                    <div class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-sage-light">
+                      <svg class="text-sage" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                        <path d="M20 6L9 17l-5-5"/>
+                      </svg>
+                    </div>
+                    <p class="font-display text-lg font-light text-brown">
+                      {entry.time} — Fin de jornada
+                    </p>
+                  </div>
+                )}
+
+              </div>
+            ))}
+          </div>
+        </div>
+      </>
+    )}
+
+  </div>
+</AdminLayout>

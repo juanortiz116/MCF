@@ -1,0 +1,23 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Variables de entorno requeridas (configurar en Netlify dashboard):
+# ADMIN_PIN = PIN de 6 dígitos para acceder al panel admin
+# SESSION_SECRET = string aleatorio largo para firmar cookies
+# RESEND_API_KEY = API key de resend.com para emails
+# ADMIN_EMAIL = email donde Mari Carmen recibe notificaciones
+
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    Cache-Control = "no-store"

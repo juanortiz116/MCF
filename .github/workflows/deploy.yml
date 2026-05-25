@@ -1,40 +1,39 @@
-name: Deploy to GitHub Pages
+# Deploy: Netlify se conecta directamente a este repo y despliega en cada push a main.
+# No se necesita GitHub Pages. Ver netlify.toml para la configuración de build.
+#
+# Setup inicial (una sola vez):
+# 1. app.netlify.com → New site from Git → GitHub → selecciona MCF
+# 2. Build command: npm run build  |  Publish directory: dist
+# 3. Site Settings → Environment Variables → añadir:
+#    ADMIN_PIN, SESSION_SECRET, RESEND_API_KEY, ADMIN_EMAIL
+# 4. ¡Netlify despliega automáticamente con cada push!
+
+name: CI Check
 
 on:
   push:
     branches: [main]
-  workflow_dispatch:
-
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
+  pull_request:
+    branches: [main]
 
 jobs:
-  build:
+  build-check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist/
 
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check + build
+        run: npm run build
+        env:
+          ADMIN_PIN: "000000"
+          SESSION_SECRET: "ci-build-secret-not-real"
+          RESEND_API_KEY: ""
+          ADMIN_EMAIL: "test@test.com"

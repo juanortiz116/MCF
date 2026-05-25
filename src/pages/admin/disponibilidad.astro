@@ -1,0 +1,542 @@
+---
+export const prerender = false;
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { getConfig } from '../../lib/config';
+
+const DEFAULT_SLOTS = ['09:00','10:30','12:00','16:00','17:30','19:00'];
+const cfg = await getConfig();
+---
+
+<AdminLayout title="Disponibilidad" activeSection="disponibilidad">
+  <div class="md:ml-56">
+
+    <div class="mb-8">
+      <p class="label mb-1">Gestión de agenda</p>
+      <h1 class="font-display text-3xl font-light text-brown md:text-4xl">Disponibilidad</h1>
+      <p class="mt-2 text-sm text-brown-light">Haz clic en un día para activar o desactivar sus horarios. Usa los bloqueos rápidos si vas a estar fuera.</p>
+    </div>
+
+    <!-- ── Bloqueos rápidos (vacaciones, día libre) ── -->
+    <div class="mb-6 rounded-2xl border border-brown/10 bg-white p-6">
+      <div class="flex items-start justify-between gap-4 flex-wrap">
+        <div>
+          <h3 class="font-display text-lg font-light text-brown">Bloqueos rápidos</h3>
+          <p class="text-sm text-brown-light mt-1">Vacaciones, día libre, enfermedad. Los días bloqueados no aparecen en la web para reservar.</p>
+        </div>
+      </div>
+
+      <div class="mt-5 grid gap-4 lg:grid-cols-[1fr_auto_1fr_auto]">
+        <div>
+          <label class="label mb-1.5 block">Desde</label>
+          <input id="block-from" type="date" class="w-full rounded-xl border border-brown/15 bg-cream px-3 py-2 text-sm text-brown outline-none focus:border-terracota/50" />
+        </div>
+        <div class="flex items-end pb-2 text-brown-light/60">→</div>
+        <div>
+          <label class="label mb-1.5 block">Hasta (opcional)</label>
+          <input id="block-to" type="date" class="w-full rounded-xl border border-brown/15 bg-cream px-3 py-2 text-sm text-brown outline-none focus:border-terracota/50" />
+        </div>
+        <div class="flex items-end gap-2">
+          <input id="block-reason" type="text" placeholder="Motivo (opcional)" class="rounded-xl border border-brown/15 bg-cream px-3 py-2 text-sm text-brown outline-none focus:border-terracota/50 w-44" />
+          <button id="block-apply" class="rounded-full bg-terracota px-5 py-2.5 text-sm font-medium uppercase tracking-widest text-cream transition-colors hover:bg-terracota-dark">Bloquear</button>
+        </div>
+      </div>
+
+      <div id="blocked-list" class="mt-5 flex flex-wrap gap-2">
+        <!-- chips de días bloqueados, populated en JS -->
+      </div>
+      <p id="block-status" class="mt-3 text-xs text-brown-light hidden"></p>
+    </div>
+
+    <!-- Datos iniciales de bloqueos para el script (evita usar define:vars y mantiene TS) -->
+    <script id="blocked-data" type="application/json" set:html={JSON.stringify({ dates: cfg.blockedDates || [], notes: cfg.blockedNote || {} })} />
+
+
+    <!-- Calendario -->
+    <div class="mb-6 rounded-2xl border border-brown/10 bg-white p-6">
+      <div class="mb-6 flex items-center justify-between">
+        <button id="cal-prev" class="flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-terracota-light/50">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <h2 id="cal-title" class="font-display text-2xl font-light text-brown"></h2>
+        <button id="cal-next" class="flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-terracota-light/50">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+
+      <div class="mb-2 grid grid-cols-7 text-center">
+        {['L','M','X','J','V','S','D'].map((d) => (
+          <span class="py-1 text-xs font-medium uppercase tracking-wider text-brown-light/60">{d}</span>
+        ))}
+      </div>
+
+      <div id="cal-grid" class="grid grid-cols-7 gap-1"></div>
+
+      <!-- Leyenda -->
+      <div class="mt-6 flex flex-wrap gap-4 text-xs text-brown-light">
+        <div class="flex items-center gap-1.5"><div class="h-3 w-3 rounded-full bg-terracota"></div> Con slots activos</div>
+        <div class="flex items-center gap-1.5"><div class="h-3 w-3 rounded-full bg-sage"></div> Con reservas</div>
+        <div class="flex items-center gap-1.5"><div class="h-3 w-3 rounded-full bg-brown/20"></div> Sin disponibilidad</div>
+        <div class="flex items-center gap-1.5"><span class="inline-block px-1.5 py-0.5 text-[9px] uppercase tracking-widest bg-brown/10 text-brown rounded">Día libre</span> Bloqueado</div>
+      </div>
+    </div>
+
+    <!-- Panel editor de día (oculto hasta seleccionar) -->
+    <div id="day-editor" class="hidden rounded-2xl border border-brown/10 bg-white p-6">
+      <div class="mb-6 flex items-center justify-between">
+        <div>
+          <p id="day-title" class="font-display text-xl font-light text-brown"></p>
+          <p class="text-sm text-brown-light mt-0.5">Selecciona los horarios disponibles para este día</p>
+        </div>
+        <button id="close-editor" class="flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:bg-terracota-light/50">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Horarios base -->
+      <div class="mb-6">
+        <p class="label mb-3">Horarios disponibles</p>
+        <div id="slot-toggles" class="flex flex-wrap gap-2"></div>
+
+        <!-- Añadir hora personalizada -->
+        <div class="mt-4 flex gap-2">
+          <input
+            id="custom-time"
+            type="time"
+            class="rounded-xl border border-brown/15 bg-cream px-3 py-2 text-sm text-brown outline-none focus:border-terracota/50 focus:ring-2 focus:ring-terracota/10"
+          />
+          <button id="add-custom-slot" class="rounded-xl bg-terracota-light px-4 py-2 text-sm font-medium text-terracota transition-colors hover:bg-terracota hover:text-cream">
+            + Añadir hora
+          </button>
+        </div>
+      </div>
+
+      <!-- Acciones rápidas -->
+      <div class="mb-6 flex flex-wrap gap-2">
+        <button id="apply-template" class="rounded-full border border-brown/10 px-4 py-2 text-xs font-medium text-brown-light transition-colors hover:bg-terracota-light/30 hover:text-brown">
+          Horario completo
+        </button>
+        <button id="clear-day" class="rounded-full border border-brown/10 px-4 py-2 text-xs font-medium text-brown-light transition-colors hover:bg-terracota-light/30 hover:text-brown">
+          Limpiar día
+        </button>
+      </div>
+
+      <div class="flex gap-3">
+        <button id="save-day" class="flex-1 rounded-full bg-terracota py-3 text-sm font-medium uppercase tracking-widest text-cream transition-colors hover:bg-terracota-dark">
+          Guardar
+        </button>
+      </div>
+
+      <p id="save-status" class="mt-3 text-center text-xs text-brown-light hidden"></p>
+    </div>
+
+    <!-- Plantilla de semana rápida -->
+    <div class="mt-6 rounded-2xl border border-brown/10 bg-white p-6">
+      <h3 class="font-display text-lg font-light text-brown mb-4">Configurar varios días a la vez</h3>
+      <p class="text-sm text-brown-light mb-4">Aplica un horario tipo a múltiples días con un clic.</p>
+
+      <div class="grid gap-3 md:grid-cols-2">
+        <div>
+          <label class="label mb-2 block">Días de la semana</label>
+          <div id="week-days" class="flex flex-wrap gap-2">
+            {['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'].map((d, i) => (
+              <button
+                class="week-day-btn rounded-full border border-brown/10 px-3 py-1.5 text-xs font-medium text-brown-light transition-colors hover:bg-terracota-light/30"
+                data-day={i + 1}
+              >
+                {d}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <label class="label mb-2 block">Horarios a aplicar</label>
+          <div id="bulk-slots" class="flex flex-wrap gap-2">
+            {DEFAULT_SLOTS.map((s) => (
+              <button
+                class="bulk-slot-btn rounded-full border border-brown/10 px-3 py-1.5 text-xs font-medium text-brown-light transition-colors hover:bg-terracota-light/30"
+                data-slot={s}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4 flex items-center gap-3">
+        <div>
+          <label class="label mb-1 block text-[10px]">Desde</label>
+          <input id="bulk-from" type="date" class="rounded-xl border border-brown/15 bg-cream px-3 py-2 text-sm text-brown outline-none" />
+        </div>
+        <div>
+          <label class="label mb-1 block text-[10px]">Hasta</label>
+          <input id="bulk-to" type="date" class="rounded-xl border border-brown/15 bg-cream px-3 py-2 text-sm text-brown outline-none" />
+        </div>
+        <button id="apply-bulk" class="mt-5 rounded-full bg-terracota px-5 py-2.5 text-sm font-medium text-cream transition-colors hover:bg-terracota-dark">
+          Aplicar
+        </button>
+      </div>
+
+      <p id="bulk-status" class="mt-3 text-xs text-brown-light hidden"></p>
+    </div>
+
+  </div>
+</AdminLayout>
+
+<style>
+  .cal-cell {
+    aspect-ratio: 1;
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.875rem;
+    cursor: default;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .cal-cell.clickable { cursor: pointer; }
+  .cal-cell.clickable:hover { background: var(--color-terracota-light); }
+  .cal-cell.has-slots { background: var(--color-terracota-light); color: var(--color-terracota); font-weight: 500; }
+  .cal-cell.has-bookings::after {
+    content: '';
+    position: absolute;
+    bottom: 3px;
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--color-sage);
+  }
+  .cal-cell.selected { background: var(--color-terracota); color: white; }
+  .cal-cell.past { opacity: 0.3; }
+  .cal-cell.today { box-shadow: 0 0 0 2px var(--color-terracota); }
+  .cal-cell.blocked {
+    background: repeating-linear-gradient(
+      45deg,
+      rgba(92, 56, 37, 0.07),
+      rgba(92, 56, 37, 0.07) 4px,
+      transparent 4px,
+      transparent 8px
+    );
+    color: var(--color-brown-light);
+    text-decoration: line-through;
+  }
+  .slot-toggle { padding: 0.5rem 1rem; border-radius: 9999px; border: 1px solid rgba(92,56,37,0.12); background: white; font-size: 0.875rem; cursor: pointer; transition: all 0.2s; }
+  .slot-toggle.active { background: var(--color-terracota); border-color: var(--color-terracota); color: white; }
+  .week-day-btn.selected, .bulk-slot-btn.selected {
+    background: var(--color-terracota-light);
+    border-color: rgba(193, 105, 74, 0.3);
+    color: var(--color-terracota);
+  }
+</style>
+
+<script>
+  const MONTHS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const DEFAULT_SLOTS = ['09:00','10:30','12:00','16:00','17:30','19:00'];
+
+  let calYear = new Date().getFullYear();
+  let calMonth = new Date().getMonth();
+  let selectedDate = '';
+  let activeSlots: Set<string> = new Set();
+  let fullAvailability: Record<string, string[]> = {};
+
+  // ── Bloqueos rápidos ──────────────────────────────────────────────
+  // Datos iniciales serializados en el DOM por el servidor.
+  const initialEl = document.getElementById('blocked-data');
+  const initialJson = initialEl ? JSON.parse(initialEl.textContent || '{}') : { dates: [], notes: {} };
+  const blockedDates: Set<string> = new Set(initialJson.dates || []);
+  const blockedNotes: Record<string, string> = initialJson.notes || {};
+
+  function renderBlockedList() {
+    const list = document.getElementById('blocked-list');
+    if (!list) return;
+    const sorted = [...blockedDates].sort();
+    list.innerHTML = sorted.length === 0
+      ? '<span class="text-xs text-brown-light/60">No hay días bloqueados.</span>'
+      : '';
+    for (const d of sorted) {
+      const dateLabel = new Date(d + 'T12:00:00').toLocaleDateString('es-ES', {
+        weekday: 'short', day: 'numeric', month: 'short'
+      });
+      const note = blockedNotes[d];
+      const chip = document.createElement('span');
+      chip.className = 'inline-flex items-center gap-2 rounded-full bg-beige/70 px-3 py-1.5 text-xs text-brown';
+      chip.innerHTML = `
+        <span class="font-medium">${dateLabel}</span>
+        ${note ? `<span class="text-brown-light italic">· ${note}</span>` : ''}
+        <button data-date="${d}" class="unblock-btn ml-1 text-terracota hover:underline" aria-label="Desbloquear">×</button>
+      `;
+      list.appendChild(chip);
+    }
+    list.querySelectorAll<HTMLButtonElement>('.unblock-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const date = btn.dataset.date!;
+        blockedDates.delete(date);
+        delete blockedNotes[date];
+        saveBlocked();
+      });
+    });
+  }
+
+  async function saveBlocked() {
+    const status = document.getElementById('block-status')!;
+    status.classList.remove('hidden');
+    status.textContent = 'Guardando…';
+
+    const res = await fetch('/api/admin/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ blockedDates: [...blockedDates], blockedNote: blockedNotes }),
+    });
+    if (res.ok) {
+      status.textContent = '✓ Bloqueos guardados';
+      setTimeout(() => status.classList.add('hidden'), 1800);
+    } else {
+      status.textContent = 'Error al guardar';
+    }
+    renderBlockedList();
+    renderCalendar();
+  }
+
+  document.getElementById('block-apply')?.addEventListener('click', () => {
+    const from = (document.getElementById('block-from') as HTMLInputElement).value;
+    const to = (document.getElementById('block-to') as HTMLInputElement).value;
+    const reason = (document.getElementById('block-reason') as HTMLInputElement).value.trim();
+    if (!from) { alert('Selecciona al menos la fecha "desde".'); return; }
+
+    const start = new Date(from);
+    const end = to ? new Date(to) : new Date(from);
+    if (end < start) { alert('La fecha "hasta" debe ser posterior.'); return; }
+
+    const cur = new Date(start);
+    while (cur <= end) {
+      const ds = cur.toISOString().slice(0, 10);
+      blockedDates.add(ds);
+      if (reason) blockedNotes[ds] = reason;
+      cur.setDate(cur.getDate() + 1);
+    }
+    saveBlocked();
+    (document.getElementById('block-from') as HTMLInputElement).value = '';
+    (document.getElementById('block-to') as HTMLInputElement).value = '';
+    (document.getElementById('block-reason') as HTMLInputElement).value = '';
+  });
+
+  renderBlockedList();
+
+  // Cargar disponibilidad completa
+  async function loadAvailability() {
+    try {
+      const res = await fetch('/api/admin/availability');
+      const data = await res.json();
+      fullAvailability = data.availability || {};
+    } catch { fullAvailability = {}; }
+    renderCalendar();
+  }
+
+  function renderCalendar() {
+    const grid = document.getElementById('cal-grid')!;
+    const title = document.getElementById('cal-title')!;
+    title.textContent = `${MONTHS[calMonth]} ${calYear}`;
+    grid.innerHTML = '';
+
+    const today = new Date().toISOString().slice(0, 10);
+    let startOffset = new Date(calYear, calMonth, 1).getDay() - 1;
+    if (startOffset < 0) startOffset = 6;
+    const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+    for (let i = 0; i < startOffset; i++) {
+      const el = document.createElement('div');
+      el.className = 'cal-cell';
+      grid.appendChild(el);
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const btn = document.createElement('button');
+      btn.textContent = String(d);
+      btn.className = 'cal-cell clickable';
+
+      if (dateStr < today) btn.classList.add('past');
+      if (dateStr === today) btn.classList.add('today');
+      if (fullAvailability[dateStr]?.length > 0) btn.classList.add('has-slots');
+      if (blockedDates.has(dateStr)) {
+        btn.classList.remove('has-slots');
+        btn.classList.add('blocked');
+        const note = blockedNotes[dateStr];
+        if (note) btn.title = note;
+      }
+      if (dateStr === selectedDate) { btn.classList.remove('has-slots'); btn.classList.add('selected'); }
+
+      btn.addEventListener('click', () => openDayEditor(dateStr));
+      grid.appendChild(btn);
+    }
+  }
+
+  function openDayEditor(date: string) {
+    selectedDate = date;
+    renderCalendar();
+
+    const d = new Date(date + 'T12:00:00');
+    const label = d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+    document.getElementById('day-title')!.textContent = label.charAt(0).toUpperCase() + label.slice(1);
+
+    activeSlots = new Set(fullAvailability[date] || []);
+    renderSlotToggles();
+
+    const editor = document.getElementById('day-editor')!;
+    editor.classList.remove('hidden');
+    editor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function renderSlotToggles() {
+    const container = document.getElementById('slot-toggles')!;
+    // Combinar slots por defecto + cualquier slot custom ya guardado
+    const allSlots = new Set([...DEFAULT_SLOTS, ...activeSlots]);
+    const sorted = [...allSlots].sort();
+
+    container.innerHTML = '';
+    sorted.forEach((slot) => {
+      const btn = document.createElement('button');
+      btn.className = `slot-toggle${activeSlots.has(slot) ? ' active' : ''}`;
+      btn.textContent = slot;
+      btn.addEventListener('click', () => {
+        if (activeSlots.has(slot)) activeSlots.delete(slot);
+        else activeSlots.add(slot);
+        renderSlotToggles();
+      });
+      container.appendChild(btn);
+    });
+  }
+
+  document.getElementById('close-editor')?.addEventListener('click', () => {
+    document.getElementById('day-editor')!.classList.add('hidden');
+    selectedDate = '';
+    renderCalendar();
+  });
+
+  document.getElementById('apply-template')?.addEventListener('click', () => {
+    DEFAULT_SLOTS.forEach((s) => activeSlots.add(s));
+    renderSlotToggles();
+  });
+
+  document.getElementById('clear-day')?.addEventListener('click', () => {
+    activeSlots.clear();
+    renderSlotToggles();
+  });
+
+  document.getElementById('add-custom-slot')?.addEventListener('click', () => {
+    const input = document.getElementById('custom-time') as HTMLInputElement;
+    if (input.value) {
+      activeSlots.add(input.value);
+      renderSlotToggles();
+      input.value = '';
+    }
+  });
+
+  document.getElementById('save-day')?.addEventListener('click', async () => {
+    const btn = document.getElementById('save-day') as HTMLButtonElement;
+    const status = document.getElementById('save-status')!;
+    btn.disabled = true;
+    btn.textContent = 'Guardando…';
+
+    try {
+      const res = await fetch('/api/admin/availability', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ date: selectedDate, slots: [...activeSlots].sort() }),
+      });
+
+      if (res.ok) {
+        fullAvailability[selectedDate] = [...activeSlots].sort();
+        renderCalendar();
+        status.textContent = '✓ Guardado correctamente';
+        status.classList.remove('hidden');
+        setTimeout(() => status.classList.add('hidden'), 2000);
+      } else {
+        status.textContent = 'Error al guardar';
+        status.classList.remove('hidden');
+      }
+    } catch {
+      status.textContent = 'Error de conexión';
+      status.classList.remove('hidden');
+    }
+
+    btn.disabled = false;
+    btn.textContent = 'Guardar';
+  });
+
+  // Bulk config
+  let selectedWeekDays = new Set<number>();
+  let selectedBulkSlots = new Set<string>();
+
+  document.querySelectorAll<HTMLButtonElement>('.week-day-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const day = Number(btn.dataset.day);
+      if (selectedWeekDays.has(day)) { selectedWeekDays.delete(day); btn.classList.remove('selected'); }
+      else { selectedWeekDays.add(day); btn.classList.add('selected'); }
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('.bulk-slot-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const slot = btn.dataset.slot!;
+      if (selectedBulkSlots.has(slot)) { selectedBulkSlots.delete(slot); btn.classList.remove('selected'); }
+      else { selectedBulkSlots.add(slot); btn.classList.add('selected'); }
+    });
+  });
+
+  document.getElementById('apply-bulk')?.addEventListener('click', async () => {
+    const from = (document.getElementById('bulk-from') as HTMLInputElement).value;
+    const to = (document.getElementById('bulk-to') as HTMLInputElement).value;
+    if (!from || !to || selectedWeekDays.size === 0 || selectedBulkSlots.size === 0) {
+      document.getElementById('bulk-status')!.textContent = 'Selecciona días, horarios, y rango de fechas.';
+      document.getElementById('bulk-status')!.classList.remove('hidden');
+      return;
+    }
+
+    const slots = [...selectedBulkSlots].sort();
+    const newAvailability = { ...fullAvailability };
+
+    const current = new Date(from);
+    const end = new Date(to);
+    while (current <= end) {
+      const dow = current.getDay() || 7; // 1=Lunes...7=Domingo
+      if (selectedWeekDays.has(dow)) {
+        const dateStr = current.toISOString().slice(0, 10);
+        newAvailability[dateStr] = slots;
+      }
+      current.setDate(current.getDate() + 1);
+    }
+
+    const res = await fetch('/api/admin/availability', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ availability: newAvailability }),
+    });
+
+    const status = document.getElementById('bulk-status')!;
+    if (res.ok) {
+      fullAvailability = newAvailability;
+      renderCalendar();
+      status.textContent = '✓ Disponibilidad aplicada correctamente';
+    } else {
+      status.textContent = 'Error al guardar';
+    }
+    status.classList.remove('hidden');
+    setTimeout(() => status.classList.add('hidden'), 3000);
+  });
+
+  // Nav
+  document.getElementById('cal-prev')?.addEventListener('click', () => {
+    calMonth--;
+    if (calMonth < 0) { calMonth = 11; calYear--; }
+    renderCalendar();
+  });
+
+  document.getElementById('cal-next')?.addEventListener('click', () => {
+    calMonth++;
+    if (calMonth > 11) { calMonth = 0; calYear++; }
+    renderCalendar();
+  });
+
+  loadAvailability();
+</script>

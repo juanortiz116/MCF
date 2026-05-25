@@ -1,0 +1,68 @@
+---
+export const prerender = false;
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import { getContact, buildWhatsappLink } from '../../lib/config';
+
+const contact = getContact();
+const name = Astro.url.searchParams.get('name') || 'tu sesión';
+const whatsappLink = buildWhatsappLink(contact, 'Hola Mari Carmen, acabo de enviar una solicitud de reserva desde la web');
+---
+
+<Layout
+  title="Reserva enviada | Mari Carmen Figueras"
+  description="Tu solicitud de reserva ha sido enviada correctamente."
+>
+  <Nav />
+
+  <main class="min-h-[100dvh] flex items-center justify-center px-5 py-28">
+    <div class="mx-auto max-w-lg text-center">
+
+      <!-- Icono de éxito -->
+      <div class="mx-auto mb-8 flex h-20 w-20 items-center justify-center rounded-full bg-sage-light">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-sage">
+          <path d="M20 6L9 17l-5-5"/>
+        </svg>
+      </div>
+
+      <span class="label mb-4 inline-block">Solicitud enviada</span>
+      <h1 class="mb-4" style="font-size: clamp(2rem, 5vw, 3rem);">
+        ¡Perfecto, {name.split(' ')[0]}!
+      </h1>
+      <p class="subtitle mb-6 text-lg">
+        Mari Carmen ha recibido tu solicitud
+      </p>
+      <p class="mx-auto mb-10 max-w-[50ch] text-base leading-relaxed text-brown-light">
+        En menos de 24 horas te confirmará la cita por WhatsApp o teléfono. Si tienes prisa o quieres hablar directamente con ella, escríbele ahora.
+      </p>
+
+      <div class="flex flex-col gap-4 sm:flex-row sm:justify-center">
+        <a
+          href={whatsappLink}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center justify-center gap-3 rounded-full bg-terracota px-7 py-4 text-sm font-medium uppercase tracking-widest text-cream shadow-[0_8px_24px_rgba(193,105,74,0.25)] transition-all duration-300 hover:bg-terracota-dark"
+        >
+          Escribir a Mari Carmen
+        </a>
+        <a
+          href="/"
+          class="inline-flex items-center justify-center gap-2 rounded-full border border-brown/10 px-7 py-4 text-sm font-medium uppercase tracking-widest text-brown transition-all duration-300 hover:border-terracota/30 hover:bg-terracota-light/30"
+        >
+          Volver al inicio
+        </a>
+      </div>
+
+      <!-- Nota informativa -->
+      <div class="mt-12 rounded-2xl bg-beige/50 p-6 text-left text-sm text-brown-light space-y-2">
+        <p class="font-medium text-brown mb-3">¿Qué pasa ahora?</p>
+        <div class="flex gap-3"><span class="text-terracota font-medium">1.</span><p>Mari Carmen revisa tu solicitud en el panel de administración.</p></div>
+        <div class="flex gap-3"><span class="text-terracota font-medium">2.</span><p>Te contacta por WhatsApp o teléfono para confirmar.</p></div>
+        <div class="flex gap-3"><span class="text-terracota font-medium">3.</span><p>El día de la sesión, ella llega con todo el material. Tú solo tienes que estar en casa.</p></div>
+      </div>
+    </div>
+  </main>
+
+  <Footer />
+</Layout>

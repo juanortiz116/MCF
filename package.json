@@ -6,18 +6,25 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "astro dev",
+    "dev": "netlify dev",
+    "dev:astro": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro"
   },
   "dependencies": {
+    "@astrojs/netlify": "^6.3.0",
+    "@astrojs/sitemap": "^3.2.1",
     "@fontsource/cormorant-garamond": "^5.2.11",
     "@fontsource/jost": "^5.2.8",
+    "@netlify/blobs": "^8.1.0",
     "@phosphor-icons/web": "^2.1.2",
     "@tailwindcss/vite": "^4.2.2",
     "astro": "^6.1.5",
     "gsap": "^3.14.2",
     "tailwindcss": "^4.2.2"
+  },
+  "devDependencies": {
+    "netlify-cli": "^17.0.0"
   }
 }
